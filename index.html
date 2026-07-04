@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JNJPAY - Premium Smart Digital Payment</title>
+<!-- Tailwind CSS & Poppins Font -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              teal: '#6C8C52', // Warm Matcha green
+              purple: '#4E653A', // Deep creamy matcha forest accent
+              indigo: '#8DA875', // Soft creamy milk-matcha pastel
+              darkBg: '#0E120A', // Ultra-dark Matcha forest background
+              darkCard: '#151C10', // Dark matcha card element
+              darkBorder: '#232E1B' // Moss border for dark mode
+            }
+          },
+          borderRadius: {
+            'premium': '20px'
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(108, 140, 82, 0.08)',
+            'premium-glow': '0 15px 35px -5px rgba(108, 140, 82, 0.25)',
+          }
+        }
+      }
+    }
+</script>
+
+<style>
+    /* Premium scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4D2B8;
+      border-radius: 10px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #2E3C24;
+    }
+    .glass-effect {
+      backdrop-filter: blur(12px);
+      background-color: rgba(244, 243, 237, 0.75);
+    }
+    .dark .glass-effect {
+      background-color: rgba(21, 28, 16, 0.8);
+    }
+    /* Simple dynamic fade transitions */
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-receipt-area, #print-receipt-area * {
+        visibility: visible;
+      }
+      #print-receipt-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+</style>
+</head>
+<body class="bg-[#F4F3ED] dark:bg-brand-darkBg text-[#2F3A22] dark:text-[#E4EADF] min-h-screen font-sans transition-colors duration-300 antialiased overflow-x-hidden">
+
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div class="fixed top-5 right-5 z-[100] flex flex-col gap-3 pointer-events-none max-w-sm w-full" id="toast-container"></div>
+
+<!-- MAIN APP CONTAINER -->
+<div class="flex min-h-screen">
+
+<!-- ===================================== -->
+<!-- SIDEBAR LEFT -->
+<!-- ===================================== -->
+<aside class="w-[280px] bg-[#FAF9F5] dark:bg-brand-darkCard border-r border-[#E3E1D3] dark:border-brand-darkBorder flex flex-col justify-between sticky top-0 h-screen shrink-0 transition-all duration-300 z-40">
+<!-- Logo Header -->
+<div class="p-6 pb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-premium bg-gradient-to-tr from-brand-teal to-brand-purple flex items-center justify-center text-white shadow-md">
+<i class="w-5 h-5 fill-white" data-lucide="zap"></i>
+</div>
+<div>
+<span class="text-xl font-bold tracking-tight bg-gradient-to-r from-brand-teal to-brand-purple bg-clip-text text-transparent">JNJPAY</span>
+<p class="text-[9px] text-brand-teal dark:text-brand-indigo font-semibold uppercase tracking-widest">Premium Smart Payment</p>
+</div>
+</div>
+</div>
+<!-- Navigation Menus (Scrollable area) -->
+<div class="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+<span class="px-3 text-[10px] font-bold text-brand-teal/80 dark:text-brand-indigo/80 uppercase tracking-widest block mb-2">Menu Utama</span>
+<nav class="space-y-1" id="sidebar-nav">
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="beranda" onclick="switchTab('beranda')">
+<i class="w-5 h-5" data-lucide="layout-dashboard"></i>
+<span>Beranda</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="tagihan" onclick="switchTab('tagihan')">
+<i class="w-5 h-5" data-lucide="receipt"></i>
+<span>Bayar Tagihan</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="spp" onclick="switchTab('spp')">
+<i class="w-5 h-5" data-lucide="graduation-cap"></i>
+<span>SPP &amp; Uang Kuliah</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="topup" onclick="switchTab('topup')">
+<i class="w-5 h-5" data-lucide="smartphone"></i>
+<span>Top Up &amp; Pulsa</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="riwayat" onclick="switchTab('riwayat')">
+<i class="w-5 h-5" data-lucide="history"></i>
+<span>Riwayat Transaksi</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="favorit" onclick="switchTab('favorit')">
+<i class="w-5 h-5" data-lucide="star"></i>
+<span>Favorit</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="dompet" onclick="switchTab('dompet')">
+<i class="w-5 h-5" data-lucide="wallet"></i>
+<span>Dompet Saya</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="promo" onclick="switchTab('promo')">
+<i class="w-5 h-5" data-lucide="ticket"></i>
+<span>Promo</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="bantuan" onclick="switchTab('bantuan')">
+<i class="w-5 h-5" data-lucide="help-circle"></i>
+<span>Bantuan</span>
+</button>
+<button class="w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+<i class="w-5 h-5" data-lucide="settings"></i>
+<span>Pengaturan</span>
+</button>
+</nav>
+</div>
+<!-- Sidebar Bottom Cards -->
+<div class="p-4 space-y-3 border-t border-[#E3E1D3] dark:border-brand-darkBorder">
+<div class="bg-gradient-to-tr from-brand-teal/10 to-brand-indigo/10 dark:from-brand-teal/20 dark:to-brand-indigo/20 p-4 rounded-premium border border-brand-teal/20">
+<span class="text-[10px] uppercase font-bold tracking-wider text-brand-teal dark:text-brand-indigo block">Saldo JNJPAY</span>
+<span class="text-lg font-bold text-slate-800 dark:text-white mt-1 block" id="sidebar-balance">Rp 0</span>
+<button class="mt-2.5 w-full bg-gradient-to-r from-brand-teal to-brand-indigo text-white text-xs font-semibold py-2 px-3 rounded-xl shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5" onclick="switchTab('dompet')">
+<i class="w-3.5 h-3.5" data-lucide="plus-circle"></i> Top Up Saldo
+</button>
+</div>
+<div class="bg-white dark:bg-[#1C2415] p-3 rounded-premium flex items-center gap-3 border border-[#E3E1D3] dark:border-brand-darkBorder">
+<div class="w-8 h-8 rounded-full bg-brand-teal/10 flex items-center justify-center text-brand-teal">
+<i class="w-4.5 h-4.5" data-lucide="gift"></i>
+</div>
+<div>
+<span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium block">Total Cashback</span>
+<span class="text-xs font-semibold text-slate-700 dark:text-slate-300" id="sidebar-cashback">Rp 75.000</span>
+</div>
+</div>
+</div>
+</aside>
+
+<!-- ===================================== -->
+<!-- CONTENT WRAPPER -->
+<!-- ===================================== -->
+<main class="flex-1 flex flex-col min-w-0">
+<header class="h-[80px] bg-[#FAF9F5]/80 dark:bg-[#131A0F]/80 backdrop-blur-md border-b border-[#E3E1D3] dark:border-brand-darkBorder px-8 flex items-center justify-between sticky top-0 z-30 transition-all duration-300">
+<!-- Search -->
+<div class="w-96 relative">
+<input class="w-full bg-[#F4F3ED] dark:bg-[#1A2214] border border-[#E3E1D3] dark:border-brand-darkBorder rounded-premium pl-11 pr-4 py-2.5 text-sm outline-none focus:border-brand-teal focus:ring-1 focus:ring-brand-teal transition-all text-[#2F3A22] dark:text-[#E4EADF]" placeholder="Cari layanan, tagihan, atau promo..." type="text"/>
+<i class="w-5 h-5 text-brand-teal absolute left-4 top-1/2 -translate-y-1/2" data-lucide="search"></i>
+</div>
+<!-- Utility & Profile -->
+<div class="flex items-center gap-6">
+<button class="w-10 h-10 rounded-full bg-[#FAF9F5] dark:bg-[#182112] border border-[#E3E1D3] dark:border-brand-darkBorder flex items-center justify-center text-brand-teal hover:scale-105 transition-all" onclick="toggleDarkMode()">
+<i class="w-5 h-5" data-lucide="sun" id="theme-icon"></i>
+</button>
+<!-- Notifications -->
+<div class="relative">
+<button class="w-10 h-10 rounded-full bg-[#FAF9F5] dark:bg-[#182112] border border-[#E3E1D3] dark:border-brand-darkBorder flex items-center justify-center text-brand-teal hover:scale-105 transition-all relative" onclick="toggleNotifications()">
+<i class="w-5 h-5" data-lucide="bell"></i>
+<span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border border-white"></span>
+</button>
+<!-- Dropdown Notif -->
+<div class="hidden absolute right-0 mt-3 w-80 bg-white dark:bg-brand-darkCard border border-[#E3E1D3] dark:border-brand-darkBorder rounded-premium shadow-xl py-3 z-50 fade-in" id="notif-dropdown">
+<div class="px-4 pb-2 border-b border-[#E3E1D3] dark:border-brand-darkBorder flex justify-between items-center">
+<span class="font-bold text-xs">Notifikasi</span>
+<span class="text-[10px] text-brand-teal font-medium cursor-pointer">Tandai dibaca</span>
+</div>
+<div class="max-h-60 overflow-y-auto" id="notification-items"></div>
+</div>
+</div>
+<!-- Vertical Separator -->
+<span class="w-[1px] h-6 bg-[#E3E1D3] dark:bg-brand-darkBorder"></span>
+<!-- Profile -->
+<div class="relative">
+<button class="flex items-center gap-3 hover:opacity-80 transition-all text-left" onclick="toggleProfileDropdown()">
+<div class="w-10 h-10 rounded-full bg-[#FAF9F5] dark:bg-[#182112] flex items-center justify-center text-[10px] font-bold text-[#2F3A22] dark:text-slate-200 border-2 border-brand-teal/40">NI</div>
+<div class="hidden md:block">
+<span class="text-xs text-slate-400 block font-medium">Selamat Datang,</span>
+<span class="text-sm font-semibold text-[#2F3A22] dark:text-slate-200 flex items-center gap-1">
+<span id="user-display-name">Nabila Indah Kurniadi</span>
+<i class="w-4 h-4" data-lucide="chevron-down"></i>
+</span>
+</div>
+</button>
+<div class="hidden absolute right-0 mt-3 w-48 bg-white dark:bg-brand-darkCard border border-[#E3E1D3] dark:border-brand-darkBorder rounded-premium shadow-xl py-2 z-50 fade-in" id="profile-dropdown">
+<a class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-[#FAF9F5] dark:hover:bg-slate-800 text-[#2F3A22] dark:text-slate-300" href="#" onclick="switchTab('pengaturan'); toggleProfileDropdown(); return false;">
+<i class="w-4 h-4" data-lucide="user"></i> Profil Saya
+</a>
+<a class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-[#FAF9F5] dark:hover:bg-slate-800 text-[#2F3A22] dark:text-slate-300" href="#" onclick="switchTab('dompet'); toggleProfileDropdown(); return false;">
+<i class="w-4 h-4" data-lucide="credit-card"></i> Transaksi
+</a>
+<a class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-[#FAF9F5] dark:hover:bg-slate-800 text-[#2F3A22] dark:text-slate-300" href="#" onclick="switchTab('pengaturan'); toggleProfileDropdown(); return false;">
+<i class="w-4 h-4" data-lucide="shield"></i> Keamanan
+</a>
+<hr class="border-[#E3E1D3] dark:border-brand-darkBorder my-1"/>
+<button class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-left" onclick="resetData()">
+<i class="w-4 h-4" data-lucide="rotate-ccw"></i> Reset Simulasi Data
+</button>
+</div>
+</div>
+</div>
+</header>
+
+<!-- DYNAMIC CONTENT SECTIONS -->
+<div class="flex-1 overflow-y-auto" id="main-content-area">
+
+<!-- ===================================== -->
+<!-- BERANDA / DASHBOARD -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-beranda">
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+<div class="xl:col-span-2 space-y-8">
+<!-- Hero Banner -->
+<div class="relative rounded-premium overflow-hidden bg-gradient-to-r from-brand-teal to-brand-purple text-white p-8 shadow-premium-glow min-h-[220px] flex items-center">
+<div class="relative z-10 max-w-lg space-y-3">
+<div class="inline-flex items-center gap-1 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold">
+<i class="w-3.5 h-3.5 text-amber-300 fill-amber-300" data-lucide="sparkles"></i> Promo Terbatas Minggu Ini
+</div>
+<h1 class="text-3xl font-extrabold tracking-tight" id="hero-promo-title">Bayar Apapun Lebih Hemat!</h1>
+<p class="text-sm text-slate-100/90 leading-relaxed" id="hero-promo-desc">Dapatkan Cashback s.d 50% untuk pembayaran Tagihan PLN Pascabayar dan Pembelian Paket Data Internet.</p>
+<button class="bg-white text-brand-purple font-bold text-xs py-2.5 px-5 rounded-premium shadow-md hover:bg-[#FAF9F5] transition-all flex items-center gap-2" onclick="switchTab('promo')">
+Cek Voucher Promo <i class="w-3.5 h-3.5" data-lucide="arrow-right"></i>
+</button>
+</div>
+<div class="absolute right-4 bottom-0 top-0 w-1/3 hidden md:flex items-center justify-center opacity-30 xl:opacity-100">
+<div class="relative w-44 h-44">
+<div class="absolute w-24 h-44 bg-white/10 rounded-[30px] border border-white/20 rotate-12 flex items-center justify-center shadow-lg">
+<div class="w-4 h-4 bg-white/20 rounded-full mb-12"></div>
+</div>
+<div class="absolute top-8 left-10 w-24 h-44 bg-white/20 rounded-[30px] border border-white/30 rotate-6 shadow-lg backdrop-blur-sm p-4 flex flex-col justify-between">
+<div class="w-6 h-6 bg-white rounded-full flex items-center justify-center text-brand-purple font-bold text-[9px] shadow">JP</div>
+<div class="space-y-1.5">
+<div class="w-12 h-2 bg-white/40 rounded"></div>
+<div class="w-8 h-2 bg-white/40 rounded"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Simulated Pending Unpaid Bills Widget -->
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<div class="flex justify-between items-center">
+<div>
+<h3 class="text-base font-bold tracking-tight">Tagihan Belum Lunas (Simulasi)</h3>
+<p class="text-xs text-slate-400">Silakan klik tombol bayar untuk mensimulasikan pembayaran QRIS / VA</p>
+</div>
+<span class="text-xs bg-rose-500/15 text-rose-500 font-bold px-2.5 py-1 rounded-full" id="unpaid-badge-count">3 Tagihan</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="simulated-unpaid-bills">
+<!-- Rendered dynamically -->
+</div>
+</div>
+
+<!-- Quick Actions -->
+<div class="space-y-4">
+<h3 class="text-lg font-bold tracking-tight">Akses Cepat</h3>
+<div class="grid grid-cols-4 gap-4">
+<button class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder hover:border-brand-teal/50 hover:shadow-lg transition-all flex flex-col items-center text-center gap-3" onclick="switchTab('tagihan')">
+<div class="w-12 h-12 bg-[#6C8C52]/10 text-brand-teal rounded-premium flex items-center justify-center shadow-sm">
+<i class="w-6 h-6" data-lucide="receipt"></i>
+</div>
+<div>
+<span class="text-xs font-semibold block text-[#2F3A22] dark:text-slate-300">Bayar Tagihan</span>
+<span class="text-[9px] text-slate-400">PLN, PDAM, Internet</span>
+</div>
+</button>
+<button class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder hover:border-brand-teal/50 hover:shadow-lg transition-all flex flex-col items-center text-center gap-3" onclick="switchTab('spp')">
+<div class="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-premium flex items-center justify-center shadow-sm">
+<i class="w-6 h-6" data-lucide="graduation-cap"></i>
+</div>
+<div>
+<span class="text-xs font-semibold block text-[#2F3A22] dark:text-slate-300">SPP &amp; Kuliah</span>
+<span class="text-[9px] text-slate-400">NIM Mahasiswa</span>
+</div>
+</button>
+<button class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder hover:border-brand-teal/50 hover:shadow-lg transition-all flex flex-col items-center text-center gap-3" onclick="switchTab('topup')">
+<div class="w-12 h-12 bg-amber-500/10 text-amber-500 rounded-premium flex items-center justify-center shadow-sm">
+<i class="w-6 h-6" data-lucide="smartphone"></i>
+</div>
+<div>
+<span class="text-xs font-semibold block text-[#2F3A22] dark:text-slate-300">Top Up &amp; Pulsa</span>
+<span class="text-[9px] text-slate-400">Semua Provider</span>
+</div>
+</button>
+<button class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder hover:border-brand-teal/50 hover:shadow-lg transition-all flex flex-col items-center text-center gap-3" onclick="switchTab('riwayat')">
+<div class="w-12 h-12 bg-purple-500/10 text-brand-purple rounded-premium flex items-center justify-center shadow-sm">
+<i class="w-6 h-6" data-lucide="history"></i>
+</div>
+<div>
+<span class="text-xs font-semibold block text-[#2F3A22] dark:text-slate-300">Riwayat</span>
+<span class="text-[9px] text-slate-400">Semua Transaksi</span>
+</div>
+</button>
+</div>
+</div>
+
+<!-- Financial Summary Grid -->
+<div class="space-y-4">
+<h3 class="text-lg font-bold tracking-tight">Analisis Keuangan</h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+<div class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft">
+<div class="flex justify-between items-center">
+<span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Dana Masuk (Income)</span>
+<span class="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i class="w-4 h-4" data-lucide="arrow-down-left"></i></span>
+</div>
+<span class="text-lg font-bold block mt-2 text-slate-800 dark:text-white" id="summary-income">Rp 2.500.000</span>
+<span class="text-[10px] text-emerald-500 font-semibold mt-1 flex items-center gap-1"><i class="w-3 h-3" data-lucide="trending-up"></i> +12% dibanding bulan lalu</span>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft">
+<div class="flex justify-between items-center">
+<span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Dana Keluar (Expense)</span>
+<span class="w-7 h-7 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center"><i class="w-4 h-4" data-lucide="arrow-up-right"></i></span>
+</div>
+<span class="text-lg font-bold block mt-2 text-slate-800 dark:text-white" id="summary-expense">Rp 1.200.000</span>
+<span class="text-[10px] text-rose-500 font-semibold mt-1 flex items-center gap-1"><i class="w-3 h-3" data-lucide="trending-down"></i> -4% dibanding bulan lalu</span>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft">
+<div class="flex justify-between items-center">
+<span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Tagihan Menunggu</span>
+<span class="w-7 h-7 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center"><i class="w-4 h-4" data-lucide="alert-circle"></i></span>
+</div>
+<span class="text-lg font-bold block mt-2 text-slate-800 dark:text-white" id="summary-pending-bills">3 Tagihan</span>
+<span class="text-[10px] text-amber-500 font-semibold mt-1 flex items-center gap-1">Harus segera dibayar</span>
+</div>
+</div>
+</div>
+
+<!-- Recent Activity -->
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<h3 class="text-lg font-bold tracking-tight">Aktivitas Terkini</h3>
+<button class="text-xs font-semibold text-brand-teal hover:underline flex items-center gap-1" onclick="switchTab('riwayat')">Semua Riwayat <i class="w-3 h-3" data-lucide="chevron-right"></i></button>
+</div>
+<div class="bg-white dark:bg-brand-darkCard rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft divide-y divide-slate-100 dark:divide-brand-darkBorder" id="dashboard-recent-transactions"></div>
+</div>
+</div>
+
+<div class="space-y-8">
+<!-- Premium upgrade -->
+<div class="bg-gradient-to-tr from-brand-teal to-brand-purple rounded-premium p-6 text-white shadow-premium-glow relative overflow-hidden">
+<div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full"></div>
+<div class="relative z-10 space-y-4">
+<div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center text-amber-300">
+<i class="w-5 h-5 fill-amber-300" data-lucide="crown"></i>
+</div>
+<div>
+<h4 class="text-lg font-bold">Upgrade Premium</h4>
+<p class="text-xs text-indigo-100/85 mt-1 leading-relaxed">Nikmati bebas biaya admin untuk transaksi tagihan, kuota penarikan dana gratis harian, serta prioritas CS 24/7.</p>
+</div>
+<button class="w-full bg-white text-brand-purple font-bold text-xs py-2.5 px-4 rounded-premium shadow hover:bg-slate-50 transition-all" onclick="upgradePremium()">
+Aktifkan Premium Sekarang
+</button>
+</div>
+</div>
+
+<!-- Spending Flow Chart -->
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<div class="flex justify-between items-center">
+<span class="text-sm font-bold">Aliran Saldo Mingguan</span>
+<select class="text-xs bg-slate-50 dark:bg-slate-800 border border-[#E3E1D3] dark:border-brand-darkBorder rounded px-2 py-1 outline-none">
+<option>Bulan Ini</option>
+</select>
+</div>
+<div class="relative h-44 flex items-end">
+<div class="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-[10px] text-slate-300 pointer-events-none">
+<span>10M</span>
+<span>5M</span>
+<span>0</span>
+</div>
+<svg class="w-full h-32 ml-6 text-brand-teal" preserveaspectratio="none" viewbox="0 0 100 50">
+<defs>
+<lineargradient id="grad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:currentColor;stop-opacity:0.3"></stop>
+<stop offset="100%" style="stop-color:currentColor;stop-opacity:0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,45 Q15,15 30,35 T60,15 T90,5 T100,20 L100,50 L0,50 Z" fill="url(#grad)"></path>
+<path d="M0,45 Q15,15 30,35 T60,15 T90,5 T100,20" fill="none" stroke="currentColor" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex justify-between text-[10px] text-slate-400 font-medium ml-6">
+<span>Sen</span>
+<span>Sel</span>
+<span>Rab</span>
+<span>Kam</span>
+<span>Jum</span>
+<span>Sab</span>
+<span>Min</span>
+</div>
+</div>
+
+<!-- Favorites -->
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<div class="flex justify-between items-center">
+<h4 class="text-sm font-bold">Favorit Transfer</h4>
+<button class="text-xs text-brand-teal hover:underline font-medium" onclick="switchTab('favorit')">Detail</button>
+</div>
+<div class="flex gap-4 overflow-x-auto pb-2" id="favorites-quick-list"></div>
+</div>
+
+<!-- Help Center -->
+<div class="bg-[#FAF9F5] dark:bg-slate-800/50 rounded-premium p-5 border border-[#E3E1D3] dark:border-brand-darkBorder space-y-3">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-brand-teal/10 text-brand-teal flex items-center justify-center shrink-0">
+<i class="w-5 h-5" data-lucide="help-circle"></i>
+</div>
+<div>
+<h5 class="text-sm font-bold text-slate-700 dark:text-slate-300">Pusat Bantuan</h5>
+<p class="text-xs text-slate-400 mt-1">Mengalami kendala saat melakukan pembayaran? Hubungi Support Agent kami.</p>
+</div>
+</div>
+<button class="w-full bg-slate-200/60 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs py-2 px-3 rounded-premium hover:bg-slate-200 transition-all" onclick="switchTab('bantuan')">
+Kunjungi Pusat Bantuan
+</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- BAYAR TAGIHAN SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-tagihan">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="space-y-2">
+<h2 class="text-2xl font-bold tracking-tight">Pembayaran Tagihan Digital</h2>
+<p class="text-sm text-slate-400">Pilih jenis layanan tagihan, masukkan ID pelanggan Anda, dan selesaikan transaksi secara real-time.</p>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Pilih Kategori Tagihan</span>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="billing-categories-grid">
+<button class="category-btn p-4 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2.5 transition-all" data-cat="pln" onclick="selectBillingCategory('pln')">
+<i class="w-6 h-6 text-amber-500" data-lucide="zap"></i>
+<span class="text-xs font-semibold">PLN</span>
+</button>
+<button class="category-btn p-4 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2.5 transition-all" data-cat="pdam" onclick="selectBillingCategory('pdam')">
+<i class="w-6 h-6 text-blue-500" data-lucide="droplet"></i>
+<span class="text-xs font-semibold">PDAM</span>
+</button>
+<button class="category-btn p-4 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2.5 transition-all" data-cat="internet" onclick="selectBillingCategory('internet')">
+<i class="w-6 h-6 text-purple-500" data-lucide="wifi"></i>
+<span class="text-xs font-semibold">Internet</span>
+</button>
+<button class="category-btn p-4 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2.5 transition-all" data-cat="seminar" onclick="selectBillingCategory('seminar')">
+<i class="w-6 h-6 text-emerald-500" data-lucide="users"></i>
+<span class="text-xs font-semibold">Seminar</span>
+</button>
+<button class="category-btn p-4 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2.5 transition-all" data-cat="event" onclick="selectBillingCategory('event')">
+<i class="w-6 h-6 text-rose-500" data-lucide="ticket"></i>
+<span class="text-xs font-semibold">Event</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="md:col-span-2 bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-6">
+<span class="text-sm font-bold block" id="billing-form-title">Pilih kategori untuk memulai</span>
+<div class="space-y-4" id="billing-inputs-wrapper">
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Pilih Layanan</label>
+<select class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 text-sm outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="billing-subservice">
+</select>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Nomor Meter / ID Pelanggan</label>
+<div class="relative">
+<input class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium pl-11 pr-4 py-3 text-sm outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="billing-customer-id" placeholder="Contoh: 53123456789" type="text"/>
+<i class="w-5 h-5 text-brand-teal absolute left-4 top-1/2 -translate-y-1/2" data-lucide="user-check"></i>
+</div>
+</div>
+<div class="space-y-3">
+<label class="text-xs font-medium text-slate-400 font-bold block">Pilih Metode Pembayaran (Wajib salah satu dari 3 pilihan):</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Virtual Account (VA) -->
+<label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+<input checked="" class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="billing-payment-method" type="radio" value="va" onchange="toggleFormPaymentOptions()"/>
+<span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1"><i class="w-3.5 h-3.5" data-lucide="credit-card"></i> Virtual Account</span>
+<span class="text-[10px] text-slate-400">BCA, BNI, Mandiri</span>
+</label>
+<!-- QRIS -->
+<label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+<input class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="billing-payment-method" type="radio" value="qris" onchange="toggleFormPaymentOptions()"/>
+<span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1"><i class="w-3.5 h-3.5" data-lucide="qr-code"></i> QRIS Instan</span>
+<span class="text-[10px] text-slate-400">Barcode &amp; Countdown</span>
+</label>
+<!-- Teller / Kasir -->
+<label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+<input class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="billing-payment-method" type="radio" value="teller" onchange="toggleFormPaymentOptions()"/>
+<span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1"><i class="w-3.5 h-3.5" data-lucide="store"></i> Teller / Kasir</span>
+<span class="text-[10px] text-slate-400">Kantor POS, Mitra JNJ</span>
+</label>
+</div>
+
+<!-- VA Sub-Option (Dynamic Bank Selection) -->
+<div id="va-bank-selector-container" class="space-y-1.5 pt-1">
+<label class="text-[11px] font-medium text-slate-400">Pilih Bank Penerbit Virtual Account</label>
+<select class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium p-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="billing-va-bank">
+  <option value="BCA">Bank BCA (Kode: 8092)</option>
+  <option value="BNI">Bank BNI (Kode: 8277)</option>
+  <option value="Mandiri">Bank Mandiri (Kode: 9022)</option>
+  <option value="BRI">Bank BRI (Kode: 7712)</option>
+</select>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold py-3 px-4 rounded-premium hover:opacity-90 active:scale-95 transition-all shadow-md" onclick="verifyBillingData()">
+Verifikasi Pembayaran
+</button>
+</div>
+</div>
+
+<!-- Preview bill -->
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft flex flex-col justify-between">
+<div class="space-y-4">
+<span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ringkasan Pembayaran</span>
+<div class="py-12 text-center text-slate-400 space-y-2" id="billing-preview-empty">
+<i class="w-8 h-8 mx-auto stroke-slate-300" data-lucide="receipt"></i>
+<p class="text-xs">Masukkan detail ID Pelanggan &amp; verifikasi untuk memuat struk tagihan.</p>
+</div>
+<div class="hidden space-y-4" id="billing-preview-content">
+<div class="p-3 bg-[#FAF9F5] dark:bg-slate-800/60 rounded-xl space-y-1.5 text-xs">
+<div class="flex justify-between"><span class="text-slate-400">Layanan:</span><span class="font-semibold" id="prev-bill-type">-</span></div>
+<div class="flex justify-between"><span class="text-slate-400">ID Pelanggan:</span><span class="font-semibold" id="prev-bill-id">-</span></div>
+<div class="flex justify-between"><span class="text-slate-400">Atas Nama:</span><span class="font-semibold" id="prev-bill-name">-</span></div>
+<div class="flex justify-between"><span class="text-slate-400">Metode:</span><span class="font-semibold text-brand-teal" id="prev-bill-method">-</span></div>
+</div>
+
+<!-- DYNAMIC REAL-TIME BARCODE / VA DISPLAY BOX FOR STREAMLINED UX -->
+<div id="instant-payment-details-box" class="hidden p-4 rounded-xl border border-dashed border-brand-teal/40 bg-brand-teal/5 space-y-3">
+<!-- Loaded dynamically from JS -->
+</div>
+
+<div class="border-t border-dashed border-slate-200 dark:border-slate-800 pt-3 space-y-2 text-xs">
+<div class="flex justify-between"><span>Tagihan:</span><span class="font-semibold text-slate-700 dark:text-slate-300" id="prev-bill-amount">Rp 0</span></div>
+<div class="flex justify-between"><span>Biaya Admin:</span><span class="font-semibold text-slate-700 dark:text-slate-300">Rp 2.500</span></div>
+<div class="flex justify-between text-brand-teal"><span>Voucher Diskon:</span><span class="font-semibold" id="prev-bill-discount">-Rp 0</span></div>
+<div class="border-t border-slate-100 dark:border-brand-darkBorder pt-2 flex justify-between text-sm font-bold text-slate-800 dark:text-white">
+<span>Total Bayar:</span>
+<span id="prev-bill-total">Rp 0</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-6">
+<button class="w-full bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 font-bold py-3 px-4 rounded-premium transition-all shadow-md cursor-not-allowed" disabled="" id="btn-execute-billing" onclick="executeBillingPayment()">
+Verifikasi Terlebih Dahulu
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- FITUR SPP & UANG KULIAH -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-spp">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="space-y-2">
+<h2 class="text-2xl font-bold tracking-tight">Pembayaran Akademik (SPP &amp; Uang Kuliah)</h2>
+<p class="text-sm text-slate-400">Cari informasi pembayaran mahasiswa berdasarkan NIM (Nomor Induk Mahasiswa).</p>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft flex flex-col md:flex-row gap-4 items-end">
+<div class="flex-1 space-y-1.5 w-full">
+<label class="text-xs font-semibold text-slate-400">Masukkan NIM Mahasiswa</label>
+<div class="relative">
+<input class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium pl-11 pr-4 py-3 text-sm outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="spp-search-nim" placeholder="Coba ketik: 221011450409" type="text"/>
+<i class="w-5 h-5 text-brand-teal absolute left-4 top-1/2 -translate-y-1/2" data-lucide="graduation-cap"></i>
+</div>
+</div>
+<button class="w-full md:w-auto bg-brand-purple text-white font-bold py-3 px-6 rounded-premium hover:opacity-90 transition-all flex items-center justify-center gap-2" onclick="searchStudentSPP()">
+<i class="w-4.5 h-4.5" data-lucide="search"></i> Cari Data
+</button>
+</div>
+<div class="hidden grid grid-cols-1 md:grid-cols-3 gap-6 fade-in" id="spp-student-card">
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft text-center space-y-4">
+<div class="w-20 h-20 bg-gradient-to-tr from-brand-teal to-brand-purple rounded-full mx-auto flex items-center justify-center text-white text-3xl font-extrabold shadow-md" id="spp-student-initial">
+A
+</div>
+<div>
+<h4 class="font-bold text-lg text-slate-800 dark:text-white" id="spp-student-name">-</h4>
+<span class="text-xs text-slate-400 font-semibold" id="spp-student-nim">-</span>
+</div>
+<div class="border-t border-[#E3E1D3] dark:border-brand-darkBorder pt-4 text-left space-y-2 text-xs">
+<div class="flex justify-between"><span class="text-slate-400">Universitas:</span><span class="font-medium text-slate-700 dark:text-slate-300">Universitas Pamulang (UNPAM)</span></div>
+<div class="flex justify-between"><span class="text-slate-400">Program Studi:</span><span class="font-medium text-slate-700 dark:text-slate-300">Teknik Informatika</span></div>
+<div class="flex justify-between"><span class="text-slate-400">Tahun Akademik:</span><span class="font-medium text-slate-700 dark:text-slate-300">2026 / 2027</span></div>
+</div>
+</div>
+<div class="md:col-span-2 bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-6">
+<span class="text-sm font-bold block">Tagihan Semester Akademik</span>
+<div class="space-y-3" id="spp-semester-list">
+</div>
+
+<!-- SPP Payment Method Selector -->
+<div class="border-t border-[#E3E1D3] dark:border-brand-darkBorder pt-4 space-y-3">
+  <span class="text-xs font-bold text-slate-500 uppercase block">Metode Pembayaran SPP (Pilih 1 dari 3)</span>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <!-- VA -->
+    <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+      <input checked="" class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="spp-payment-method" type="radio" value="va" onchange="toggleSPPBankSelector()"/>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Virtual Account</span>
+      <span class="text-[10px] text-slate-400">BCA, BNI, Mandiri</span>
+    </label>
+    <!-- QRIS -->
+    <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+      <input class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="spp-payment-method" type="radio" value="qris" onchange="toggleSPPBankSelector()"/>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-300">QRIS Instan</span>
+      <span class="text-[10px] text-slate-400">Countdown 5 Menit</span>
+    </label>
+    <!-- Cashier -->
+    <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+      <input class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="spp-payment-method" type="radio" value="teller" onchange="toggleSPPBankSelector()"/>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Teller / Kasir</span>
+      <span class="text-[10px] text-slate-400">Bayar Manual di Kantor</span>
+    </label>
+  </div>
+  <div id="spp-va-bank-container" class="space-y-1.5 pt-1">
+    <label class="text-[11px] font-medium text-slate-400">Pilih Bank Penerbit Virtual Account</label>
+    <select class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium p-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="spp-va-bank">
+      <option value="BCA">Bank BCA (Kode: 8092)</option>
+      <option value="BNI">Bank BNI (Kode: 8277)</option>
+      <option value="Mandiri">Bank Mandiri (Kode: 9022)</option>
+      <option value="BRI">Bank BRI (Kode: 7712)</option>
+    </select>
+  </div>
+</div>
+
+<div class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-premium border border-slate-200/50 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+<div>
+<span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Total Pembayaran Terpilih</span>
+<span class="text-xl font-bold text-slate-800 dark:text-white" id="spp-calc-total">Rp 0</span>
+</div>
+<button class="w-full sm:w-auto bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold py-3 px-6 rounded-premium hover:opacity-90 active:scale-95 transition-all shadow-md" id="btn-pay-spp" onclick="triggerSPPPayment()">
+Proses Pembayaran SPP
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- FITUR TOP UP & PULSA -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-topup">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="space-y-2">
+<h2 class="text-2xl font-bold tracking-tight">Top Up &amp; Pulsa Seluler</h2>
+<p class="text-sm text-slate-400">Isi pulsa instan Anda ke semua provider Indonesia dengan mudah.</p>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Pilih Operator / Provider</span>
+<div class="grid grid-cols-2 sm:grid-cols-6 gap-3" id="pulsa-providers">
+<button class="provider-btn p-3 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all" data-provider="Telkomsel" onclick="selectPulsaProvider('Telkomsel')">
+<div class="w-10 h-10 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold text-xs">T-sel</div>
+<span class="text-xs font-semibold">Telkomsel</span>
+</button>
+<button class="provider-btn p-3 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all" data-provider="XL" onclick="selectPulsaProvider('XL')">
+<div class="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs">XL</div>
+<span class="text-xs font-semibold">XL</span>
+</button>
+<button class="provider-btn p-3 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all" data-provider="Indosat" onclick="selectPulsaProvider('Indosat')">
+<div class="w-10 h-10 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold text-xs">Isat</div>
+<span class="text-xs font-semibold">Indosat</span>
+</button>
+<button class="provider-btn p-3 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all" data-provider="Tri" onclick="selectPulsaProvider('Tri')">
+<div class="w-10 h-10 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold text-xs">3</div>
+<span class="text-xs font-semibold">Tri</span>
+</button>
+<button class="provider-btn p-3 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all" data-provider="Axis" onclick="selectPulsaProvider('Axis')">
+<div class="w-10 h-10 rounded-full bg-[#8A2BE2]/10 text-violet-500 flex items-center justify-center font-bold text-xs">Axis</div>
+<span class="text-xs font-semibold">Axis</span>
+</button>
+<button class="provider-btn p-3 rounded-premium border border-slate-200/60 dark:border-brand-darkBorder hover:border-brand-teal/50 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all" data-provider="Smartfren" onclick="selectPulsaProvider('Smartfren')">
+<div class="w-10 h-10 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center font-bold text-xs">SF</div>
+<span class="text-xs font-semibold">Smartfren</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="md:col-span-2 bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-6">
+<span class="text-sm font-bold block" id="topup-phone-title">Detail Pengisian</span>
+<div class="space-y-4">
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Nomor Handphone</label>
+<div class="relative">
+<input class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium pl-11 pr-4 py-3 text-sm outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="topup-phone-number" placeholder="Contoh: 081234567890" type="tel"/>
+<i class="w-5 h-5 text-brand-teal absolute left-4 top-1/2 -translate-y-1/2" data-lucide="phone"></i>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-xs font-medium text-slate-400 block">Pilih Nominal</label>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="pulsa-nominal-grid">
+<button class="nominal-btn border border-slate-200/60 dark:border-brand-darkBorder p-4 rounded-premium text-center hover:border-brand-teal hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all" data-nominal="10000" onclick="selectPulsaNominal(10000)">
+<span class="text-sm font-bold block text-slate-700 dark:text-slate-300">10.000</span>
+<span class="text-[10px] text-slate-400">Harga: Rp 11.500</span>
+</button>
+<button class="nominal-btn border border-slate-200/60 dark:border-brand-darkBorder p-4 rounded-premium text-center hover:border-brand-teal hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all" data-nominal="20000" onclick="selectPulsaNominal(20000)">
+<span class="text-sm font-bold block text-slate-700 dark:text-slate-300">20.000</span>
+<span class="text-[10px] text-slate-400">Harga: Rp 21.500</span>
+</button>
+<button class="nominal-btn border border-slate-200/60 dark:border-brand-darkBorder p-4 rounded-premium text-center hover:border-brand-teal hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all" data-nominal="50000" onclick="selectPulsaNominal(50000)">
+<span class="text-sm font-bold block text-slate-700 dark:text-slate-300">50.000</span>
+<span class="text-[10px] text-slate-400">Harga: Rp 51.500</span>
+</button>
+<button class="nominal-btn border border-slate-200/60 dark:border-brand-darkBorder p-4 rounded-premium text-center hover:border-brand-teal hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all" data-nominal="100000" onclick="selectPulsaNominal(100000)">
+<span class="text-sm font-bold block text-slate-700 dark:text-slate-300">100.000</span>
+<span class="text-[10px] text-slate-400">Harga: Rp 101.500</span>
+</button>
+<button class="nominal-btn border border-slate-200/60 dark:border-brand-darkBorder p-4 rounded-premium text-center hover:border-brand-teal hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all" data-nominal="200000" onclick="selectPulsaNominal(200000)">
+<span class="text-sm font-bold block text-slate-700 dark:text-slate-300">200.000</span>
+<span class="text-[10px] text-slate-400">Harga: Rp 201.500</span>
+</button>
+<button class="nominal-btn border border-slate-200/60 dark:border-brand-darkBorder p-4 rounded-premium text-center hover:border-brand-teal hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all" data-nominal="500000" onclick="selectPulsaNominal(500000)">
+<span class="text-sm font-bold block text-slate-700 dark:text-slate-300">500.000</span>
+<span class="text-[10px] text-slate-400">Harga: Rp 501.500</span>
+</button>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Nominal Custom (Minimal Rp 10.000)</label>
+<input class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-3 text-sm outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="topup-custom-nominal" oninput="handleCustomPulsaNominal(this.value)" placeholder="Atau ketik nominal kustom di sini..." type="number"/>
+</div>
+
+<!-- Pulsa Payment Selector -->
+<div class="pt-4 border-t border-[#E3E1D3] dark:border-brand-darkBorder space-y-3">
+  <span class="text-xs font-bold text-slate-400 block uppercase">Pilih Metode Pembayaran Pulsa</span>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+      <input checked="" class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="pulsa-payment-method" type="radio" value="va" onchange="togglePulsaBankSelector()"/>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Virtual Account</span>
+      <span class="text-[10px] text-slate-400">BCA, BNI, Mandiri</span>
+    </label>
+    <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+      <input class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="pulsa-payment-method" type="radio" value="qris" onchange="togglePulsaBankSelector()"/>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-300">QRIS Instan</span>
+      <span class="text-[10px] text-slate-400">Simulasi scan + 5m</span>
+    </label>
+    <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 flex flex-col gap-1.5 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 relative">
+      <input class="absolute top-3 right-3 text-brand-teal focus:ring-brand-teal" name="pulsa-payment-method" type="radio" value="teller" onchange="togglePulsaBankSelector()"/>
+      <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Teller / Kasir</span>
+      <span class="text-[10px] text-slate-400">POS & Mitra JNJ</span>
+    </label>
+  </div>
+  <div id="pulsa-va-bank-container" class="space-y-1.5 pt-1">
+    <label class="text-[11px] font-medium text-slate-400">Pilih Bank Penerbit Virtual Account</label>
+    <select class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium p-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="pulsa-va-bank">
+      <option value="BCA">Bank BCA (Kode: 8092)</option>
+      <option value="BNI">Bank BNI (Kode: 8277)</option>
+      <option value="Mandiri">Bank Mandiri (Kode: 9022)</option>
+      <option value="BRI">Bank BRI (Kode: 7712)</option>
+    </select>
+  </div>
+</div>
+
+</div>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft flex flex-col justify-between">
+<div class="space-y-4">
+<span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ulasan Pengisian</span>
+<div class="py-12 text-center text-slate-400 space-y-2" id="pulsa-preview-empty">
+<i class="w-8 h-8 mx-auto stroke-slate-300" data-lucide="smartphone"></i>
+<p class="text-xs">Lengkapi provider, nomor HP, dan nominal untuk melihat ringkasan.</p>
+</div>
+<div class="hidden space-y-4" id="pulsa-preview-content">
+<div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl space-y-1.5 text-xs">
+<div class="flex justify-between"><span class="text-slate-400">Provider:</span><span class="font-semibold" id="prev-pulsa-provider">-</span></div>
+<div class="flex justify-between"><span class="text-slate-400">Nomor Handphone:</span><span class="font-semibold" id="prev-pulsa-phone">-</span></div>
+<div class="flex justify-between"><span class="text-slate-400">Paket/Produk:</span><span class="font-semibold" id="prev-pulsa-prod-desc">Pulsa Elektrik</span></div>
+</div>
+<div class="border-t border-dashed border-slate-200 dark:border-slate-800 pt-3 space-y-2 text-xs">
+<div class="flex justify-between"><span>Harga Pokok:</span><span class="font-semibold text-slate-700 dark:text-slate-300" id="prev-pulsa-price">Rp 0</span></div>
+<div class="flex justify-between"><span>Biaya Admin:</span><span class="font-semibold text-slate-700 dark:text-slate-300">Rp 1.500</span></div>
+<div class="border-t border-slate-100 dark:border-brand-darkBorder pt-2 flex justify-between text-sm font-bold text-slate-800 dark:text-white">
+<span>Total Bayar:</span>
+<span id="prev-pulsa-total">Rp 0</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-6">
+<button class="w-full bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 font-bold py-3 px-4 rounded-premium transition-all shadow-md cursor-not-allowed" disabled="" id="btn-execute-pulsa" onclick="executePulsaPayment()">
+Proses Isi Pulsa
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- RIWAYAT TRANSAKSI SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-riwayat">
+<div class="max-w-5xl mx-auto space-y-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-1">
+<h2 class="text-2xl font-bold tracking-tight">Riwayat Transaksi</h2>
+<p class="text-sm text-slate-400">Pantau dan kelola semua mutasi dana keluar maupun dana masuk di akun Anda.</p>
+</div>
+<div class="flex gap-3">
+<button class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-premium text-xs font-semibold flex items-center gap-2 hover:bg-[#FAF9F5] transition-all" onclick="exportData('pdf')">
+<i class="w-4 h-4 text-rose-500" data-lucide="file-text"></i> Export PDF (Print)
+</button>
+<button class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-premium text-xs font-semibold flex items-center gap-2 hover:bg-[#FAF9F5] transition-all" onclick="exportData('excel')">
+<i class="w-4 h-4 text-emerald-500" data-lucide="sheet"></i> Export Excel (CSV)
+</button>
+</div>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+<div class="space-y-1.5 md:col-span-2">
+<label class="text-xs font-medium text-slate-400">Cari Transaksi</label>
+<input class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="filter-search" oninput="renderHistoryPage()" placeholder="Cari berdasarkan ID, nama layanan, nominal..."/>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Status</label>
+<select class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-3 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="filter-status" onchange="renderHistoryPage()">
+<option value="all">Semua Status</option>
+<option value="Sukses">Sukses / Lunas</option>
+<option value="Pending">Pending</option>
+<option value="Gagal">Gagal</option>
+</select>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Urutkan Tanggal</label>
+<select class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-3 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="filter-sort" onchange="renderHistoryPage()">
+<option value="newest">Terbaru</option>
+<option value="oldest">Terlama</option>
+</select>
+</div>
+</div>
+<div class="bg-white dark:bg-brand-darkCard rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-100 dark:border-brand-darkBorder bg-slate-50/50 dark:bg-slate-800/30 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+<th class="p-4">Tanggal &amp; Waktu</th>
+<th class="p-4">ID Transaksi / Layanan</th>
+<th class="p-4">Metode</th>
+<th class="p-4">Nominal</th>
+<th class="p-4">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 dark:divide-brand-darkBorder text-sm" id="history-table-body">
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-[#E3E1D3] dark:border-brand-darkBorder flex justify-between items-center text-xs text-slate-400">
+<span id="pagination-info">Menampilkan 1-10 dari 50 transaksi</span>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-[#FAF9F5] dark:hover:bg-slate-800 disabled:opacity-40 transition-all font-semibold" id="btn-prev-page" onclick="changePage(-1)">Sebelumnya</button>
+<button class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-[#FAF9F5] dark:hover:bg-slate-800 disabled:opacity-40 transition-all font-semibold" id="btn-next-page" onclick="changePage(1)">Selanjutnya</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- FAVORIT SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-favorit">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="flex justify-between items-center">
+<div class="space-y-1">
+<h2 class="text-2xl font-bold tracking-tight">Akun &amp; Kontak Favorit</h2>
+<p class="text-sm text-slate-400">Kelola akun bank atau nomor digital yang sering Anda transaksikan.</p>
+</div>
+<button class="bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold text-xs py-2.5 px-4 rounded-premium hover:opacity-95 transition-all shadow-md flex items-center gap-1.5" onclick="openAddFavoriteModal()">
+<i class="w-4 h-4" data-lucide="plus"></i> Tambah Favorit
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6" id="favorites-grid">
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- DOMPET SAYA SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-dompet">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="space-y-2">
+<h2 class="text-2xl font-bold tracking-tight">Dompet Digital</h2>
+<p class="text-sm text-slate-400">Atur pendanaan Anda, lakukan top up balance, mutasi dana, serta penarikan ke rekening bank personal.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="md:col-span-1 bg-gradient-to-tr from-brand-teal to-brand-purple rounded-premium p-6 text-white shadow-premium-glow relative overflow-hidden flex flex-col justify-between min-h-[220px]">
+<div class="absolute -right-20 -top-20 w-52 h-52 bg-white/10 rounded-full"></div>
+<div class="relative z-10 flex justify-between items-start">
+<div class="space-y-1">
+<span class="text-xs text-indigo-100/90 font-medium">Sisa Saldo Anda</span>
+<h3 class="text-2xl font-bold" id="pocket-balance">Rp 0</h3>
+</div>
+<div class="text-white/80 font-extrabold italic text-sm">JNJPAY</div>
+</div>
+<div class="relative z-10 space-y-2">
+<div class="text-[10px] text-indigo-100/80">Premium Account</div>
+<div class="flex justify-between items-end">
+<span class="text-xs font-mono">**** **** **** 8820</span>
+<i class="w-6 h-6 stroke-indigo-100" data-lucide="wallet"></i>
+</div>
+</div>
+</div>
+<div class="md:col-span-2 bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-6">
+<span class="text-sm font-bold block">Manajemen Finansial</span>
+<div class="grid grid-cols-3 gap-3">
+<button class="wallet-nav-btn p-3 rounded-premium border border-brand-teal text-brand-teal bg-brand-teal/5 flex flex-col items-center gap-2 transition-all font-semibold text-xs" id="wallet-btn-topup" onclick="setDompetAction('topup')">
+<i class="w-5 h-5" data-lucide="plus-circle"></i> Top Up Saldo
+</button>
+<button class="wallet-nav-btn p-3 rounded-premium border border-slate-100 dark:border-brand-darkBorder flex flex-col items-center gap-2 transition-all text-xs font-semibold" id="wallet-btn-transfer" onclick="setDompetAction('transfer')">
+<i class="w-5 h-5" data-lucide="arrow-right-left"></i> Transfer Dana
+</button>
+<button class="wallet-nav-btn p-3 rounded-premium border border-slate-100 dark:border-brand-darkBorder flex flex-col items-center gap-2 transition-all text-xs font-semibold" id="wallet-btn-withdraw" onclick="setDompetAction('withdraw')">
+<i class="w-5 h-5" data-lucide="download"></i> Tarik Tunai
+</button>
+</div>
+<div class="border-t border-[#E3E1D3] dark:border-brand-darkBorder pt-6 space-y-4" id="wallet-subform-area">
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- PROMO SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-promo">
+<div class="max-w-4xl mx-auto space-y-6">
+<div class="space-y-1">
+<h2 class="text-2xl font-bold tracking-tight">Katalog Promo &amp; Voucher</h2>
+<p class="text-sm text-slate-400">Salin kode voucher promo untuk mendapatkan cashback dan diskon ekstra saat bertransaksi.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="promo-grid-list">
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- BANTUAN SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-bantuan">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="space-y-2">
+<h2 class="text-2xl font-bold tracking-tight">Pusat Bantuan JNJPAY</h2>
+<p class="text-sm text-slate-400">Cari jawaban instan atas kendala Anda atau buka tiket pengaduan pelanggan.</p>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<h3 class="text-base font-bold text-[#2F3A22] dark:text-white mb-2">Pertanyaan yang Sering Diajukan (FAQ)</h3>
+<div class="divide-y divide-[#E3E1D3] dark:divide-brand-darkBorder" id="faq-list">
+<div class="py-3">
+<button class="w-full flex justify-between items-center text-left py-2 font-semibold text-xs text-slate-700 dark:text-slate-300" onclick="toggleFAQ(1)">
+<span>Bagaimana cara melakukan Top Up Saldo JNJPAY?</span>
+<i class="w-4 h-4 transition-transform" data-lucide="chevron-down" id="faq-chevron-1"></i>
+</button>
+<p class="hidden text-xs text-slate-400 mt-2 leading-relaxed" id="faq-answer-1">
+Anda dapat masuk ke menu "Dompet Saya", lalu pilih "Top Up Saldo". Masukkan jumlah nominal dan pilih metode pembayaran (Bank Virtual Account). Saldo akan masuk otomatis dalam waktu 1-3 menit.
+</p>
+</div>
+<div class="py-3">
+<button class="w-full flex justify-between items-center text-left py-2 font-semibold text-xs text-slate-700 dark:text-slate-300" onclick="toggleFAQ(2)">
+<span>Apakah pembayaran SPP kampus dikenakan biaya administrasi?</span>
+<i class="w-4 h-4 transition-transform" data-lucide="chevron-down" id="faq-chevron-2"></i>
+</button>
+<p class="hidden text-xs text-slate-400 mt-2 leading-relaxed" id="faq-answer-2">
+Bagi pengguna akun biasa, biaya admin untuk penarikan atau pembayaran SPP adalah Rp 3.000. Untuk bebas biaya administrasi, Anda dapat meng-upgrade tipe akun Anda menjadi Premium.
+</p>
+</div>
+<div class="py-3">
+<button class="w-full flex justify-between items-center text-left py-2 font-semibold text-xs text-slate-700 dark:text-slate-300" onclick="toggleFAQ(3)">
+<span>Apakah dana transaksi yang gagal dapat dikembalikan (Refund)?</span>
+<i class="w-4 h-4 transition-transform" data-lucide="chevron-down" id="faq-chevron-3"></i>
+</button>
+<p class="hidden text-xs text-slate-400 mt-2 leading-relaxed" id="faq-answer-3">
+Tentu saja. Jika sistem mendeteksi transaksi yang Anda lakukan gagal dari sisi provider atau tagihan ditolak, saldo JNJPAY Anda akan langsung otomatis dikembalikan seutuhnya secara instan.
+</p>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft space-y-4">
+<h3 class="text-base font-bold text-slate-800 dark:text-white">Ajukan Tiket Dukungan / Pengaduan</h3>
+<form class="space-y-4" onsubmit="handleSupportTicket(event)">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Subjek Kendala</label>
+<input class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="support-subject" placeholder="Contoh: Saldo Belum Masuk" required="" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Kategori Layanan</label>
+<select class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-3 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="support-category">
+<option>Top Up Saldo</option>
+<option>Pembayaran Tagihan</option>
+<option>SPP &amp; Akademik</option>
+<option>Lainnya</option>
+</select>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Detail Pesan / Deskripsi Masalah</label>
+<textarea class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium p-4 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="support-message" placeholder="Jelaskan kronologi kendala transaksi Anda di sini..." required="" rows="4"></textarea>
+</div>
+<button class="bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold text-xs py-3 px-6 rounded-premium hover:opacity-90 transition-all shadow" type="submit">
+Kirim Pengaduan Tiket
+</button>
+</form>
+</div>
+</div>
+</section>
+
+<!-- ===================================== -->
+<!-- PENGATURAN SECTION -->
+<!-- ===================================== -->
+<section class="p-8 hidden animate-fade-in" id="section-pengaturan">
+<div class="max-w-4xl mx-auto space-y-8">
+<div class="space-y-2">
+<h2 class="text-2xl font-bold tracking-tight">Pengaturan Profil &amp; Keamanan</h2>
+<p class="text-sm text-slate-400">Kelola identitas personal Anda, sesuaikan opsi keamanan, serta preferensi aplikasi.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="space-y-2">
+<button class="setting-nav-btn w-full text-left px-4 py-3 rounded-premium text-xs font-bold border border-brand-teal text-brand-teal bg-brand-teal/5 transition-all" id="set-btn-profil" onclick="setSettingTab('profil')">
+Profil Saya
+</button>
+<button class="setting-nav-btn w-full text-left px-4 py-3 rounded-premium text-xs font-bold border border-slate-100 dark:border-brand-darkBorder hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all text-slate-500" id="set-btn-keamanan" onclick="setSettingTab('keamanan')">
+Keamanan
+</button>
+<button class="setting-nav-btn w-full text-left px-4 py-3 rounded-premium text-xs font-bold border border-slate-100 dark:border-brand-darkBorder hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all text-slate-500" id="set-btn-preferensi" onclick="setSettingTab('preferensi')">
+Preferensi &amp; Bahasa
+</button>
+</div>
+<div class="md:col-span-2 bg-white dark:bg-brand-darkCard p-6 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft" id="setting-form-card">
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+
+<!-- ===================================== -->
+<!-- MODAL DIALOGS -->
+<!-- ===================================== -->
+
+<!-- MODAL: ADD FAVORITE DIALOG -->
+<div class="hidden fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" id="modal-add-favorite">
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeAddFavoriteModal()"></div>
+<div class="bg-white dark:bg-brand-darkCard rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-2xl p-6 max-w-sm w-full relative z-10 fade-in space-y-4">
+<div class="flex justify-between items-center border-b border-[#E3E1D3] dark:border-brand-darkBorder pb-2">
+<h3 class="font-bold text-sm">Tambah Favorit Baru</h3>
+<button class="text-slate-400 hover:text-slate-600" onclick="closeAddFavoriteModal()"><i class="w-5 h-5" data-lucide="x"></i></button>
+</div>
+<form class="space-y-4" onsubmit="handleAddFavorite(event)">
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Nama Lengkap</label>
+<input class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="fav-name" placeholder="Contoh: Nabila Indah Kurniadi" required="" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Jenis Layanan / Bank</label>
+<select class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-3 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="fav-type">
+<option>Bank BCA</option>
+<option>Bank Mandiri</option>
+<option>Saldo E-Wallet (OVO/Gopay)</option>
+<option>ID Tagihan PLN</option>
+</select>
+</div>
+<div class="space-y-1.5">
+<label class="text-xs font-medium text-slate-400">Nomor Rekening / No. Meter</label>
+<input class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]" id="fav-account" placeholder="Contoh: 1234567890" required="" type="text"/>
+</div>
+<button class="w-full bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold text-xs py-3 px-4 rounded-premium hover:opacity-90 transition-all shadow-md" type="submit">
+Simpan ke Favorit
+</button>
+</form>
+</div>
+</div>
+
+<!-- MODAL: DETAILED PAYMENT MODAL WITH LIVE COUNTDOWN, UNIQUE DATA, & SPINNER -->
+<div class="hidden fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" id="modal-confirm-pay">
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" id="modal-confirm-overlay"></div>
+<div class="bg-white dark:bg-brand-darkCard rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-2xl p-6 max-w-md w-full relative z-10 fade-in space-y-6">
+<div class="flex items-center justify-between border-b border-slate-100 dark:border-brand-darkBorder pb-3">
+  <div class="flex items-center gap-2.5">
+    <div class="w-9 h-9 bg-brand-teal/10 text-brand-teal rounded-full flex items-center justify-center shrink-0">
+      <i class="w-5 h-5" data-lucide="shield-check"></i>
+    </div>
+    <div>
+      <h3 class="font-bold text-sm text-slate-800 dark:text-white">Checkout Pembayaran</h3>
+      <p class="text-[10px] text-slate-400">Selesaikan transaksi Anda secara aman.</p>
+    </div>
+  </div>
+  <button class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" onclick="closeConfirmationModal()">
+    <i class="w-5 h-5" data-lucide="x"></i>
+  </button>
+</div>
+
+<!-- DYNAMIC REAL-TIME BARCODE / VA / TELLER DETAILS BOX -->
+<div id="modal-payment-instructions" class="p-4 rounded-premium border border-brand-teal/30 bg-brand-teal/5 text-center space-y-4">
+  <!-- Dynamic template injected from JS -->
+</div>
+
+<!-- Bill Summary List Inside Modal -->
+<div class="bg-slate-50 dark:bg-slate-800/60 rounded-premium p-4 border border-slate-200/50 dark:border-slate-800 text-xs space-y-2.5" id="confirm-modal-bill-details">
+  <!-- Dynamic template injected from JS -->
+</div>
+
+<!-- LOADING PROCESSOR SEQUENCE -->
+<div class="hidden text-center space-y-2 py-4" id="confirm-modal-loading">
+  <div class="w-8 h-8 rounded-full border-4 border-brand-teal border-t-transparent animate-spin mx-auto"></div>
+  <p class="text-xs font-semibold text-brand-teal animate-pulse" id="loading-sequence-text">Memproses pembayaran...</p>
+</div>
+
+<!-- Modal Actions -->
+<div class="flex gap-3 pt-2" id="confirm-modal-actions">
+  <button class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs py-3 px-4 rounded-premium hover:bg-slate-200 dark:hover:bg-slate-700 transition-all" onclick="closeConfirmationModal()">
+    Batalkan
+  </button>
+  <button class="flex-1 bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold text-xs py-3 px-4 rounded-premium hover:opacity-90 active:scale-95 transition-all shadow-md" id="btn-approve-payment" onclick="approveBillingPayment()">
+    Bayar Sekarang
+  </button>
+</div>
+</div>
+</div>
+
+<!-- ===================================== -->
+<!-- MODAL: PREMIUM SUCCESS RECEIPT (STRUK) -->
+<!-- ===================================== -->
+<div class="hidden fixed inset-0 z-[60] overflow-y-auto flex items-center justify-center p-4" id="modal-receipt-success">
+<div class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm"></div>
+<div class="bg-white dark:bg-brand-darkCard rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-2xl p-6 max-w-sm w-full relative z-10 fade-in space-y-4">
+  
+  <!-- Success Badge -->
+  <div class="text-center space-y-2">
+    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-sm">
+      <i class="w-6 h-6" data-lucide="check-circle-2"></i>
+    </div>
+    <h3 class="font-extrabold text-slate-800 dark:text-white text-base">Pembayaran Berhasil!</h3>
+    <p class="text-xs text-slate-400">Bukti pembayaran digital resmi diterbitkan oleh JNJPAY</p>
+  </div>
+
+  <!-- PRINTABLE RECEIPT TEMPLATE -->
+  <div id="print-receipt-area" class="p-4 bg-slate-50 dark:bg-[#1b2216] border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-3 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+    <div class="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-2.5">
+      <h4 class="font-extrabold text-sm text-slate-800 dark:text-white tracking-wider">JNJPAY STRUK</h4>
+      <p class="text-[9px] text-slate-400">Smart Premium Billing System</p>
+    </div>
+    <div class="space-y-1.5">
+      <div class="flex justify-between"><span>No. Transaksi</span><span class="font-bold" id="rcpt-tx-id">-</span></div>
+      <div class="flex justify-between"><span>Tanggal</span><span id="rcpt-date">-</span></div>
+      <div class="flex justify-between"><span>Layanan</span><span class="text-right truncate max-w-[150px]" id="rcpt-service">-</span></div>
+      <div class="flex justify-between"><span>ID Pelanggan</span><span class="font-bold" id="rcpt-cust-id">-</span></div>
+      <div class="flex justify-between"><span>Nama Pelanggan</span><span id="rcpt-cust-name">-</span></div>
+      <div class="flex justify-between"><span>Metode Bayar</span><span class="text-brand-teal font-semibold" id="rcpt-method">-</span></div>
+    </div>
+    <div class="border-t border-dashed border-slate-300 dark:border-slate-700 pt-2 space-y-1.5">
+      <div class="flex justify-between"><span>Jumlah</span><span id="rcpt-base">-</span></div>
+      <div class="flex justify-between"><span>Admin</span><span id="rcpt-admin">-</span></div>
+      <div class="flex justify-between text-rose-500"><span>Diskon</span><span id="rcpt-discount">-</span></div>
+      <div class="flex justify-between text-xs font-extrabold border-t border-slate-200 dark:border-slate-800 pt-1.5 text-slate-800 dark:text-white">
+        <span>TOTAL BAYAR</span><span id="rcpt-total">-</span>
+      </div>
+    </div>
+    <div class="text-center border-t border-dashed border-slate-300 dark:border-slate-700 pt-2.5 mt-2">
+      <span class="text-[9px] text-slate-400 uppercase tracking-widest block">Status: Lunas / Sukses</span>
+      <p class="text-[8px] text-slate-400 mt-1">Terima kasih atas kepercayaan Anda bertransaksi bersama JNJPAY.</p>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex gap-2">
+    <button class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs py-3 px-4 rounded-premium hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-1.5" onclick="triggerReceiptPrint()">
+      <i class="w-4 h-4 text-brand-teal" data-lucide="printer"></i> Cetak Struk
+    </button>
+    <button class="flex-1 bg-brand-teal text-white font-bold text-xs py-3 px-4 rounded-premium hover:opacity-95 active:scale-95 transition-all shadow-md" onclick="closeReceiptSuccessModal()">
+      Selesai
+    </button>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================================== -->
+<!-- JAVASCRIPT MODULAR CODE -->
+<!-- ===================================== -->
+<script>
+    const state = {
+      activeTab: 'beranda',
+      user: {
+        name: 'Nabila Indah Kurniadi',
+        email: 'nabila.indah@jnjpay.id',
+        balance: 2850000,
+        cashback: 75000,
+        isPremium: false
+      },
+      transactions: [],
+      favorites: [],
+      unpaidBills: [
+        { id: 'BILL-101', category: 'pln', subServiceId: 'pln-post', subServiceName: 'PLN Pascabayar', customerId: '5312049102', clientName: 'Nabila Indah Kurniadi', basePrice: 150000, adminFee: 2500, discount: 0, total: 152500, status: 'Belum Lunas' },
+        { id: 'BILL-102', category: 'internet', subServiceId: 'wifi-indihome', subServiceName: 'Indihome Fiber', customerId: '12498213812', clientName: 'Nabila Indah Kurniadi', basePrice: 345000, adminFee: 2500, discount: 0, total: 347500, status: 'Belum Lunas' },
+        { id: 'BILL-103', category: 'pdam', subServiceId: 'pdam-jkt', subServiceName: 'PDAM DKI Jakarta (AETRA)', customerId: '3218491290', clientName: 'Nabila Indah Kurniadi', basePrice: 85000, adminFee: 2500, discount: 0, total: 87500, status: 'Belum Lunas' }
+      ],
+      students: {
+        '221011450409': { name: 'Nabila Indah Kurniadi', nim: '221011450409', semesters: [
+          { sem: 1, amount: 4500000, status: 'Lunas' },
+          { sem: 2, amount: 4500000, status: 'Lunas' },
+          { sem: 3, amount: 4500000, status: 'Lunas' },
+          { sem: 4, amount: 4500000, status: 'Belum Bayar' }
+        ]}
+      },
+      selectedBillingCategory: null,
+      selectedBillingAmount: 0,
+      verifiedBillingData: null,
+      activeStudentNIM: null,
+      selectedSPPSemesters: [],
+      selectedPulsaProvider: null,
+      selectedPulsaNominal: null,
+      activeDompetAction: 'topup',
+      activeSettingSubTab: 'profil',
+      historyPage: 1,
+      historyPageSize: 8,
+      promos: [
+        { code: 'PLNMERDEKA', title: 'Cashback 25% PLN Pascabayar', type: 'cashback', value: '25%', desc: 'Berlaku maksimal Rp 25.000 khusus tagihan PLN.' },
+        { code: 'FLOWDISKON', title: 'Diskon Rp 15K Semua Tagihan', type: 'discount', value: '15000', desc: 'Potongan instan Rp 15.000 dengan minimal bayar Rp 50.000.' },
+        { code: 'DIGITALPULSA', title: 'Cashback Rp 5K Top Up Pulsa', type: 'cashback', value: '5000', desc: 'Dapatkan saldo cashback Rp 5.000 untuk transaksi pulsa minimal 50K.' },
+        { code: 'KULIAHHEMAT', title: 'Potongan Rp 50K Pembayaran SPP', type: 'discount', value: '50000', desc: 'Bayar SPP lebih hemat dengan potongan langsung Rp 50.000.' }
+      ],
+      copiedPromoCode: null
+    };
+
+    const subservices = {
+      pln: [
+        { id: 'pln-post', name: 'PLN Pascabayar', basePrice: 150000 },
+        { id: 'pln-token', name: 'PLN Token Listrik', basePrice: 50000 }
+      ],
+      pdam: [
+        { id: 'pdam-jkt', name: 'PDAM DKI Jakarta (AETRA)', basePrice: 85000 },
+        { id: 'pdam-bdg', name: 'PDAM Kota Bandung', basePrice: 72000 }
+      ],
+      internet: [
+        { id: 'wifi-indihome', name: 'Indihome Fiber', basePrice: 345000 },
+        { id: 'wifi-biznet', name: 'Biznet Home Internet', basePrice: 375000 },
+        { id: 'wifi-myrep', name: 'MyRepublic Ultra Wifi', basePrice: 299000 }
+      ],
+      seminar: [
+        { id: 'sem-fintech', name: 'Indonesia Fintech Summit 2026', basePrice: 150000 },
+        { id: 'sem-ai', name: 'AI & Machine Learning Conference', basePrice: 200000 }
+      ],
+      event: [
+        { id: 'evt-jazz', name: 'Jakarta International Jazz Festival', basePrice: 450000 },
+        { id: 'evt-tech', name: 'Startup Pitch Day Competition', basePrice: 75000 }
+      ]
+    };
+
+    const defaultTransactions = [
+      { id: 'TXN-9831920', date: '2026-07-01 10:30', description: 'PLN Pascabayar (Simulasi Lunas)', method: 'Virtual Account', amount: 152500, type: 'expense', status: 'Sukses' },
+      { id: 'TXN-8742819', date: '2026-07-02 14:15', description: 'Top Up LinkAja 100K', method: 'QRIS Instan', amount: 101500, type: 'expense', status: 'Sukses' },
+      { id: 'TXN-7341092', date: '2026-07-02 18:45', description: 'Top Up Saldo JNJPAY', method: 'Virtual Account', amount: 500000, type: 'income', status: 'Sukses' }
+    ];
+
+    const defaultFavorites = [
+      { id: 1, name: 'Ahmad Jayadi', type: 'Bank BCA', account: '8820129381' },
+      { id: 2, name: 'Laksmi Handayani', type: 'Saldo E-Wallet (OVO)', account: '081299881122' },
+      { id: 3, name: 'Sri Wahyuni', type: 'ID Tagihan PLN', account: '5312049102' }
+    ];
+
+    // global variable to hold QRIS countdown timer interval
+    let countdownInterval = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!localStorage.getItem('jnjpay_state_v3')) {
+        saveStateToLocalStorage();
+      } else {
+        loadStateFromLocalStorage();
+      }
+      
+      if (localStorage.getItem('jnjpay_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').setAttribute('data-lucide', 'moon');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').setAttribute('data-lucide', 'sun');
+      }
+
+      switchTab('beranda');
+      updateGlobalBalances();
+      renderFavorites();
+      renderRecentTransactions();
+      renderPromos();
+      renderUnpaidBillsWidget();
+      
+      startPromoAutoSlider();
+      lucide.createIcons();
+    });
+
+    function saveStateToLocalStorage() {
+      const minifiedState = {
+        user: state.user,
+        transactions: state.transactions.length > 0 ? state.transactions : defaultTransactions,
+        favorites: state.favorites.length > 0 ? state.favorites : defaultFavorites,
+        students: state.students,
+        unpaidBills: state.unpaidBills
+      };
+      localStorage.setItem('jnjpay_state_v3', JSON.stringify(minifiedState));
+    }
+
+    function loadStateFromLocalStorage() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('jnjpay_state_v3'));
+        if (stored) {
+          state.user = stored.user || state.user;
+          state.transactions = stored.transactions || defaultTransactions;
+          state.favorites = stored.favorites || defaultFavorites;
+          state.students = { ...state.students, ...(stored.students || {}) };
+          state.unpaidBills = stored.unpaidBills || state.unpaidBills;
+        }
+      } catch (e) {
+        console.error('Error loading saved state, falling back to defaults', e);
+      }
+    }
+
+    function resetData() {
+      localStorage.removeItem('jnjpay_state_v3');
+      showToast('success', 'Simulasi data telah disetel ulang ke setelan default!');
+      setTimeout(() => window.location.reload(), 1500);
+    }
+
+    function showToast(type, message) {
+      const toastContainer = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `flex items-center gap-3 p-4 rounded-premium shadow-xl border bg-white dark:bg-brand-darkCard transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm w-full`;
+      
+      let iconColor = 'text-brand-teal';
+      let icon = 'check-circle';
+      let borderClass = 'border-brand-teal/20';
+
+      if (type === 'error') {
+        iconColor = 'text-rose-500';
+        icon = 'alert-triangle';
+        borderClass = 'border-rose-500/20';
+      } else if (type === 'info') {
+        iconColor = 'text-brand-indigo';
+        icon = 'info';
+        borderClass = 'border-brand-indigo/20';
+      }
+
+      toast.classList.add(borderClass);
+      toast.innerHTML = `
+        <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background-color: transparent">
+          <i data-lucide="${icon}" class="w-5 h-5 ${iconColor}"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-xs font-semibold text-[#2F3A22] dark:text-slate-300">${message}</p>
+        </div>
+      `;
+
+      toastContainer.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function startPromoAutoSlider() {
+      let index = 0;
+      const promosList = [
+        { title: 'Bayar Apapun Lebih Hemat!', desc: 'Dapatkan Cashback s.d 50% untuk pembayaran Tagihan PLN Pascabayar dan Pembelian Paket Data Internet.' },
+        { title: 'Promo Kuliah Cerdas!', desc: 'Dapatkan potongan instan Rp 50.000 untuk pembayaran SPP menggunakan kode voucher KULIAHHEMAT.' },
+        { title: 'Cashback Pulsa Melimpah!', desc: 'Isi pulsa operator favoritmu minimal 50K, dapatkan saldo cashback Rp 5.000 instan. Salin kode voucher: DIGITALPULSA.' }
+      ];
+
+      setInterval(() => {
+        index = (index + 1) % promosList.length;
+        const titleEl = document.getElementById('hero-promo-title');
+        const descEl = document.getElementById('hero-promo-desc');
+        if (titleEl && descEl) {
+          titleEl.style.opacity = 0;
+          descEl.style.opacity = 0;
+          setTimeout(() => {
+            titleEl.textContent = promosList[index].title;
+            descEl.textContent = promosList[index].desc;
+            titleEl.style.opacity = 1;
+            descEl.style.opacity = 1;
+          }, 200);
+        }
+      }, 8000);
+    }
+
+    function updateGlobalBalances() {
+      const balanceStr = formatIDR(state.user.balance);
+      const cashbackStr = formatIDR(state.user.cashback);
+      
+      document.getElementById('sidebar-balance').textContent = balanceStr;
+      document.getElementById('sidebar-cashback').textContent = cashbackStr;
+
+      const pocketBalance = document.getElementById('pocket-balance');
+      if (pocketBalance) pocketBalance.textContent = balanceStr;
+
+      document.getElementById('user-display-name').textContent = state.user.name;
+
+      const activeUnpaidCount = state.unpaidBills.filter(b => b.status === 'Belum Lunas').length;
+      const badgeCount = document.getElementById('unpaid-badge-count');
+      const summaryBills = document.getElementById('summary-pending-bills');
+      if (badgeCount) badgeCount.textContent = `${activeUnpaidCount} Tagihan`;
+      if (summaryBills) summaryBills.textContent = `${activeUnpaidCount} Tagihan`;
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      state.transactions.forEach(t => {
+        if (t.status === 'Sukses') {
+          if (t.type === 'income') totalIncome += t.amount;
+          else totalExpense += t.amount;
+        }
+      });
+
+      const summaryIncome = document.getElementById('summary-income');
+      const summaryExpense = document.getElementById('summary-expense');
+      if (summaryIncome) summaryIncome.textContent = formatIDR(totalIncome);
+      if (summaryExpense) summaryExpense.textContent = formatIDR(totalExpense);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      
+      const sections = ['beranda', 'tagihan', 'spp', 'topup', 'riwayat', 'favorit', 'dompet', 'promo', 'bantuan', 'pengaturan'];
+      sections.forEach(sec => {
+        const el = document.getElementById(`section-${sec}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const targetSection = document.getElementById(`section-${tabId}`);
+      if (targetSection) {
+        targetSection.classList.remove('hidden');
+        targetSection.classList.add('fade-in');
+      }
+
+      const buttons = document.querySelectorAll('#sidebar-nav group button, #sidebar-nav button');
+      buttons.forEach(btn => {
+        const btnTab = btn.getAttribute('data-tab');
+        if (btnTab === tabId) {
+          btn.className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-semibold transition-all group duration-200 bg-gradient-to-r from-brand-teal to-brand-purple text-white shadow-premium-glow";
+        } else {
+          btn.className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-premium text-sm font-medium transition-all group duration-200 text-[#4E653A] hover:text-[#2F3A22] hover:bg-[#EAE8DB] dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800/50";
+        }
+      });
+
+      if (tabId === 'beranda') {
+        renderRecentTransactions();
+        renderFavorites();
+        renderUnpaidBillsWidget();
+      } else if (tabId === 'tagihan') {
+        selectBillingCategory('pln');
+      } else if (tabId === 'riwayat') {
+        renderHistoryPage();
+      } else if (tabId === 'favorit') {
+        renderFavorites();
+      } else if (tabId === 'dompet') {
+        setDompetAction('topup');
+      } else if (tabId === 'pengaturan') {
+        setSettingTab('profil');
+      }
+
+      lucide.createIcons();
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const themeIcon = document.getElementById('theme-icon');
+      if (isDark) {
+        localStorage.setItem('jnjpay_theme', 'dark');
+        themeIcon.setAttribute('data-lucide', 'moon');
+        showToast('info', 'Tema gelap diaktifkan.');
+      } else {
+        localStorage.setItem('jnjpay_theme', 'light');
+        themeIcon.setAttribute('data-lucide', 'sun');
+        showToast('info', 'Tema terang diaktifkan.');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleNotifications() {
+      const dd = document.getElementById('notif-dropdown');
+      dd.classList.toggle('hidden');
+      if (!dd.classList.contains('hidden')) {
+        renderNotifications();
+      }
+    }
+
+    function toggleProfileDropdown() {
+      const dd = document.getElementById('profile-dropdown');
+      dd.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const notifArea = document.getElementById('notif-dropdown');
+      if (notifArea && !e.target.closest('#notif-dropdown') && !e.target.closest('[onclick="toggleNotifications()"]')) {
+        notifArea.classList.add('hidden');
+      }
+
+      const profArea = document.getElementById('profile-dropdown');
+      if (profArea && !e.target.closest('#profile-dropdown') && !e.target.closest('[onclick="toggleProfileDropdown()"]')) {
+        profArea.classList.add('hidden');
+      }
+    });
+
+    function renderNotifications() {
+      const container = document.getElementById('notification-items');
+      container.innerHTML = '';
+      
+      const notifs = [
+        { title: 'Promo Cashback 50% Menunggumu!', desc: 'Pindai QRIS JNJPAY untuk bayar tagihan hari ini.', time: '5 mnt lalu' },
+        { title: 'Sesi Login Sukses', desc: 'Login terdeteksi di perangkat Windows - Chrome.', time: '1 jam lalu' },
+        { title: 'Simulasi Tagihan Belum Lunas', desc: 'Uji sistem kasir digital kami di dasbor beranda!', time: 'Baru saja' }
+      ];
+
+      notifs.forEach(n => {
+        container.innerHTML += `
+          <div class="p-3 hover:bg-[#FAF9F5] dark:hover:bg-slate-800 transition-all border-b border-[#E3E1D3] dark:border-brand-darkBorder text-xs">
+            <p class="font-bold text-slate-700 dark:text-slate-300">${n.title}</p>
+            <p class="text-slate-400 mt-0.5 leading-relaxed">${n.desc}</p>
+            <span class="text-[9px] text-slate-300 block mt-1">${n.time}</span>
+          </div>
+        `;
+      });
+    }
+
+    function upgradePremium() {
+      if (state.user.isPremium) {
+        showToast('info', 'Akun Anda sudah berstatus PREMIUM!');
+        return;
+      }
+      state.user.isPremium = true;
+      saveStateToLocalStorage();
+      showToast('success', 'Selamat! Akun JNJPAY Anda resmi menjadi PREMIUM. Bebas biaya admin diaktifkan!');
+      updateGlobalBalances();
+    }
+
+    function renderUnpaidBillsWidget() {
+      const container = document.getElementById('simulated-unpaid-bills');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const list = state.unpaidBills;
+      const unpaidList = list.filter(b => b.status === 'Belum Lunas');
+
+      if (unpaidList.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-3 p-4 text-center text-xs text-brand-teal bg-brand-teal/5 rounded-premium border border-dashed border-brand-teal/30">
+            Semua tagihan lunas! Silakan klik 'Reset Simulasi Data' di menu profil untuk mengulang pengujian.
+          </div>
+        `;
+        return;
+      }
+
+      unpaidList.forEach(bill => {
+        let catIcon = 'zap';
+        let catColor = 'text-amber-500 bg-amber-500/10';
+        if (bill.category === 'pdam') { catIcon = 'droplet'; catColor = 'text-blue-500 bg-blue-500/10'; }
+        if (bill.category === 'internet') { catIcon = 'wifi'; catColor = 'text-purple-500 bg-purple-500/10'; }
+
+        container.innerHTML += `
+          <div class="bg-[#FAF9F5] dark:bg-[#1C2415] border border-[#E3E1D3] dark:border-brand-darkBorder p-4 rounded-premium hover:shadow-md transition-all flex flex-col justify-between h-40">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-premium ${catColor} flex items-center justify-center">
+                <i data-lucide="${catIcon}" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <span class="text-xs font-bold block truncate max-w-[130px]">${bill.subServiceName}</span>
+                <span class="text-[9px] text-slate-400 font-mono">${bill.customerId}</span>
+              </div>
+            </div>
+            <div class="border-t border-[#E3E1D3] dark:border-brand-darkBorder pt-2 mt-2 flex justify-between items-center">
+              <div>
+                <span class="text-[9px] text-slate-400 uppercase block font-semibold">Total Tagihan</span>
+                <span class="text-xs font-extrabold text-[#2F3A22] dark:text-white">${formatIDR(bill.total)}</span>
+              </div>
+              <button onclick="payPendingBill('${bill.id}')" class="bg-brand-teal hover:opacity-90 active:scale-95 text-white text-[10px] font-bold py-1.5 px-3.5 rounded-premium shadow transition-all">
+                Bayar
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    function payPendingBill(billId) {
+      const bill = state.unpaidBills.find(b => b.id === billId);
+      if (!bill) return;
+
+      switchTab('tagihan');
+      selectBillingCategory(bill.category);
+      
+      document.getElementById('billing-customer-id').value = bill.customerId;
+      
+      setTimeout(() => {
+        verifyBillingData();
+        showToast('info', `Tagihan simulasi "${bill.subServiceName}" berhasil dimuat ke panel.`);
+      }, 400);
+    }
+
+    function selectBillingCategory(category) {
+      state.selectedBillingCategory = category;
+      
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === category) {
+          btn.classList.add('border-brand-teal', 'bg-brand-teal/5', 'shadow-soft');
+        } else {
+          btn.classList.remove('border-brand-teal', 'bg-brand-teal/5', 'shadow-soft');
+        }
+      });
+
+      const selectSub = document.getElementById('billing-subservice');
+      selectSub.innerHTML = '';
+      const list = subservices[category] || [];
+      list.forEach(item => {
+        selectSub.innerHTML += `<option value="${item.id}">${item.name}</option>`;
+      });
+
+      const billingFormTitle = document.getElementById('billing-form-title');
+      billingFormTitle.textContent = `Formulir Tagihan ${category.toUpperCase()}`;
+
+      document.getElementById('billing-preview-empty').classList.remove('hidden');
+      document.getElementById('billing-preview-content').classList.add('hidden');
+      document.getElementById('btn-execute-billing').disabled = true;
+      document.getElementById('btn-execute-billing').textContent = "Verifikasi Terlebih Dahulu";
+      document.getElementById('btn-execute-billing').className = "w-full bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 font-bold py-3 px-4 rounded-premium transition-all shadow-md cursor-not-allowed";
+    }
+
+    function toggleFormPaymentOptions() {
+      const option = document.querySelector('input[name="billing-payment-method"]:checked').value;
+      const vaContainer = document.getElementById('va-bank-selector-container');
+      if (option === 'va') {
+        vaContainer.classList.remove('hidden');
+      } else {
+        vaContainer.classList.add('hidden');
+      }
+    }
+
+    function toggleSPPBankSelector() {
+      const option = document.querySelector('input[name="spp-payment-method"]:checked').value;
+      const selector = document.getElementById('spp-va-bank-container');
+      if (option === 'va') {
+        selector.classList.remove('hidden');
+      } else {
+        selector.classList.add('hidden');
+      }
+    }
+
+    function togglePulsaBankSelector() {
+      const option = document.querySelector('input[name="pulsa-payment-method"]:checked').value;
+      const selector = document.getElementById('pulsa-va-bank-container');
+      if (option === 'va') {
+        selector.classList.remove('hidden');
+      } else {
+        selector.classList.add('hidden');
+      }
+    }
+
+    function verifyBillingData() {
+      const selectedSubId = document.getElementById('billing-subservice').value;
+      const customerId = document.getElementById('billing-customer-id').value.trim();
+      
+      if (!customerId) {
+        showToast('error', 'Masukkan Nomor Meter / ID Pelanggan Anda!');
+        return;
+      }
+
+      if (!/^\d+$/.test(customerId)) {
+        showToast('error', 'ID Pelanggan hanya boleh berisi angka.');
+        return;
+      }
+
+      const category = state.selectedBillingCategory;
+      const sub = subservices[category].find(s => s.id === selectedSubId);
+      const adminFee = state.user.isPremium ? 0 : 2500;
+      const discount = 0;
+      const totalToPay = sub.basePrice + adminFee;
+
+      const generatedNames = ['Bambang Hermanto', 'Sri Wahyuni', 'Cipto Santoso', 'Laksmi Handayani', 'Nabila Indah Kurniadi'];
+      const mockClientName = generatedNames[Math.floor(Math.random() * generatedNames.length)];
+
+      const paymentMethodVal = document.querySelector('input[name="billing-payment-method"]:checked').value;
+
+      state.verifiedBillingData = {
+        category: category,
+        subServiceId: selectedSubId,
+        subServiceName: sub.name,
+        customerId: customerId,
+        clientName: mockClientName,
+        paymentMethod: paymentMethodVal,
+        basePrice: sub.basePrice,
+        adminFee: adminFee,
+        discount: discount,
+        total: totalToPay,
+        selectedBank: paymentMethodVal === 'va' ? document.getElementById('billing-va-bank').value : null
+      };
+
+      // Populate preview fields
+      document.getElementById('prev-bill-type').textContent = sub.name;
+      document.getElementById('prev-bill-id').textContent = customerId;
+      document.getElementById('prev-bill-name').textContent = mockClientName;
+      
+      let methodText = 'Virtual Account';
+      const detailBox = document.getElementById('instant-payment-details-box');
+      
+      if (paymentMethodVal === 'qris') {
+        methodText = 'QRIS Instan';
+        detailBox.classList.remove('hidden');
+        detailBox.innerHTML = `
+          <p class="text-[10px] uppercase font-bold text-center tracking-wider text-brand-teal">Barcode QRIS Resmi JNJPAY</p>
+          <div class="flex justify-center my-2 p-3 bg-white rounded-premium border border-slate-100 max-w-[130px] mx-auto">
+            <!-- Simulated QR code standard SVG -->
+            <svg class="w-24 h-24" viewBox="0 0 100 100">
+              <rect x="0" y="0" width="100" height="100" fill="white"/>
+              <rect x="10" y="10" width="25" height="25" fill="#2F3A22"/>
+              <rect x="15" y="15" width="15" height="15" fill="white"/>
+              <rect x="18" y="18" width="9" height="9" fill="#2F3A22"/>
+              <rect x="65" y="10" width="25" height="25" fill="#2F3A22"/>
+              <rect x="70" y="15" width="15" height="15" fill="white"/>
+              <rect x="73" y="18" width="9" height="9" fill="#2F3A22"/>
+              <rect x="10" y="65" width="25" height="25" fill="#2F3A22"/>
+              <rect x="15" y="70" width="15" height="15" fill="white"/>
+              <rect x="18" y="73" width="9" height="9" fill="#2F3A22"/>
+              <rect x="42" y="42" width="16" height="16" fill="#6C8C52"/>
+              <!-- scattered QR dots -->
+              <rect x="42" y="15" width="8" height="8" fill="#2F3A22"/>
+              <rect x="52" y="22" width="6" height="12" fill="#2F3A22"/>
+              <rect x="42" y="65" width="10" height="6" fill="#2F3A22"/>
+              <rect x="55" y="75" width="12" height="10" fill="#2F3A22"/>
+              <rect x="75" y="45" width="12" height="12" fill="#2F3A22"/>
+            </svg>
+          </div>
+          <p class="text-[9px] text-center text-slate-400">Penyedia: GPN &bull; Terintegrasi ke Seluruh Bank &amp; E-Wallet</p>
+        `;
+      } else if (paymentMethodVal === 'va') {
+        const bankName = state.verifiedBillingData.selectedBank;
+        methodText = `Virtual Account (${bankName})`;
+        detailBox.classList.remove('hidden');
+        
+        let bankPrefix = '8092';
+        if (bankName === 'BNI') bankPrefix = '8277';
+        if (bankName === 'Mandiri') bankPrefix = '9022';
+        if (bankName === 'BRI') bankPrefix = '7712';
+
+        const vaNumber = `${bankPrefix}0` + customerId.substring(0, 10);
+        detailBox.innerHTML = `
+          <p class="text-[10px] uppercase font-bold text-brand-teal">Detail Virtual Account ${bankName}</p>
+          <div class="bg-white dark:bg-brand-darkBg p-3 rounded-premium border border-slate-100 flex items-center justify-between mt-1">
+            <div class="text-left">
+              <span class="text-[9px] text-slate-400 uppercase font-semibold">Nomor VA ${bankName}</span>
+              <span class="block text-xs font-mono font-extrabold tracking-widest text-slate-800 dark:text-slate-200">${vaNumber}</span>
+            </div>
+            <button onclick="copyToClipboard('${vaNumber}')" class="text-brand-teal hover:text-brand-purple font-bold text-xs flex items-center gap-1 bg-brand-teal/10 px-2.5 py-1.5 rounded-lg">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+            </button>
+          </div>
+        `;
+      } else {
+        methodText = 'Teller / Kasir';
+        detailBox.classList.remove('hidden');
+        
+        const cashierCode = `JNJ-CASH-${Math.floor(100000 + Math.random() * 900000)}`;
+        detailBox.innerHTML = `
+          <p class="text-[10px] uppercase font-bold text-brand-teal">Kode Pembayaran Loket</p>
+          <div class="bg-white dark:bg-brand-darkBg p-3 rounded-premium border border-slate-100 flex items-center justify-between mt-1">
+            <div class="text-left">
+              <span class="text-[9px] text-slate-400 uppercase font-semibold">Berikan Kode Ini Ke Kasir</span>
+              <span class="block text-sm font-mono font-extrabold tracking-widest text-slate-800 dark:text-slate-200">${cashierCode}</span>
+            </div>
+            <button onclick="copyToClipboard('${cashierCode}')" class="text-brand-teal hover:text-brand-purple font-bold text-xs flex items-center gap-1 bg-brand-teal/10 px-2.5 py-1.5 rounded-lg">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+            </button>
+          </div>
+        `;
+      }
+
+      document.getElementById('prev-bill-method').textContent = methodText;
+      document.getElementById('prev-bill-amount').textContent = formatIDR(sub.basePrice);
+      document.getElementById('prev-bill-discount').textContent = `-Rp 0`;
+      document.getElementById('prev-bill-total').textContent = formatIDR(totalToPay);
+
+      document.getElementById('billing-preview-empty').classList.add('hidden');
+      document.getElementById('billing-preview-content').classList.remove('hidden');
+      
+      const payBtn = document.getElementById('btn-execute-billing');
+      payBtn.disabled = false;
+      payBtn.textContent = "Bayar Sekarang";
+      payBtn.className = "w-full bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold py-3 px-4 rounded-premium hover:opacity-90 active:scale-95 transition-all shadow-md cursor-pointer";
+      
+      showToast('success', 'Data tagihan terverifikasi. Silakan konfirmasi pembayaran.');
+      lucide.createIcons();
+    }
+
+    function executeBillingPayment() {
+      if (!state.verifiedBillingData) return;
+
+      const modalDetails = document.getElementById('confirm-modal-bill-details');
+      const instructions = document.getElementById('modal-payment-instructions');
+      const approveBtn = document.getElementById('btn-approve-payment');
+
+      // Clear any prior active interval before initiating a new one
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+      }
+
+      let methodText = '';
+      if (state.verifiedBillingData.paymentMethod === 'qris') {
+        methodText = 'QRIS Instan';
+        instructions.classList.remove('hidden');
+        approveBtn.textContent = 'Simulasikan Scan QRIS & Bayar';
+
+        // Initialize 5-minute countdown (300 seconds)
+        let duration = 300; 
+        
+        const updateTimerDisplay = () => {
+          let minutes = Math.floor(duration / 60);
+          let seconds = duration % 60;
+          minutes = minutes < 10 ? '0' + minutes : minutes;
+          seconds = seconds < 10 ? '0' + seconds : seconds;
+          
+          const timerEl = document.getElementById('qris-countdown-timer');
+          if (timerEl) {
+            timerEl.textContent = `${minutes}:${seconds}`;
+          }
+          if (duration <= 0) {
+            clearInterval(countdownInterval);
+            showToast('error', 'Waktu pembayaran QRIS telah kedaluwarsa!');
+            closeConfirmationModal();
+          }
+          duration--;
+        };
+
+        instructions.innerHTML = `
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 block">Pindai Kode QRIS Resmi JNJPAY</span>
+            <div class="flex justify-center p-3 bg-white rounded-premium border border-slate-100 max-w-[130px] mx-auto shadow-sm">
+              <svg class="w-24 h-24" viewBox="0 0 100 100">
+                <rect x="0" y="0" width="100" height="100" fill="white"/>
+                <rect x="10" y="10" width="25" height="25" fill="#2F3A22"/>
+                <rect x="15" y="15" width="15" height="15" fill="white"/>
+                <rect x="18" y="18" width="9" height="9" fill="#2F3A22"/>
+                <rect x="65" y="10" width="25" height="25" fill="#2F3A22"/>
+                <rect x="70" y="15" width="15" height="15" fill="white"/>
+                <rect x="73" y="18" width="9" height="9" fill="#2F3A22"/>
+                <rect x="10" y="65" width="25" height="25" fill="#2F3A22"/>
+                <rect x="15" y="70" width="15" height="15" fill="white"/>
+                <rect x="18" y="73" width="9" height="9" fill="#2F3A22"/>
+                <rect x="42" y="42" width="16" height="16" fill="#6C8C52"/>
+                <rect x="42" y="15" width="8" height="8" fill="#2F3A22"/>
+                <rect x="52" y="22" width="6" height="12" fill="#2F3A22"/>
+                <rect x="42" y="65" width="10" height="6" fill="#2F3A22"/>
+                <rect x="55" y="75" width="12" height="10" fill="#2F3A22"/>
+                <rect x="75" y="45" width="12" height="12" fill="#2F3A22"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[9px] uppercase font-bold text-rose-500 block">Sisa Waktu Pembayaran</span>
+              <span class="text-sm font-mono font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/20 px-3 py-1 rounded-full border border-rose-200/50" id="qris-countdown-timer">05:00</span>
+            </div>
+          </div>
+        `;
+
+        updateTimerDisplay(); // trigger instantly
+        countdownInterval = setInterval(updateTimerDisplay, 1000);
+
+      } else if (state.verifiedBillingData.paymentMethod === 'va') {
+        const bankName = state.verifiedBillingData.selectedBank;
+        methodText = `Virtual Account (${bankName})`;
+        instructions.classList.remove('hidden');
+        approveBtn.textContent = 'Simulasikan Transfer VA Berhasil';
+
+        let bankPrefix = '8092';
+        if (bankName === 'BNI') bankPrefix = '8277';
+        if (bankName === 'Mandiri') bankPrefix = '9022';
+        if (bankName === 'BRI') bankPrefix = '7712';
+
+        const vaNumber = `${bankPrefix}0` + state.verifiedBillingData.customerId.substring(0, 10);
+        instructions.innerHTML = `
+          <div class="space-y-2">
+            <span class="text-xs font-bold text-slate-400 block uppercase">NOMOR VIRTUAL ACCOUNT ${bankName}</span>
+            <span class="block text-base font-mono font-extrabold tracking-widest text-[#2F3A22] dark:text-brand-indigo">${vaNumber}</span>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 space-y-1 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-100 text-left">
+              <p class="font-semibold text-center border-b pb-1 mb-1 border-slate-100">Instruksi Transfer Mobile Banking</p>
+              <p>1. Login ke aplikasi Mobile Banking Anda</p>
+              <p>2. Pilih menu Transfer → Virtual Account / VA</p>
+              <p>3. Input Nomor VA: <b class="font-mono">${vaNumber}</b></p>
+              <p>4. Jumlah tagihan akan terdeteksi otomatis, tekan Ya/Kirim</p>
+            </div>
+          </div>
+        `;
+      } else {
+        methodText = 'Bayar di Teller / Kasir';
+        instructions.classList.remove('hidden');
+        approveBtn.textContent = 'Konfirmasi Bayar di Kasir';
+
+        const cashierCode = `JNJ-CASH-${state.verifiedBillingData.customerId.substring(0,6)}`;
+        instructions.innerHTML = `
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-slate-400 block uppercase">KODE PEMBAYARAN KASIR</span>
+            <span class="block text-base font-mono font-extrabold tracking-widest text-[#2F3A22] dark:text-brand-indigo">${cashierCode}</span>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 text-left bg-white dark:bg-slate-800 p-2.5 rounded-lg space-y-1">
+              <p class="font-semibold text-center border-b pb-1 mb-1 border-slate-100">Lokasi Kantor Cabang &amp; Alamat</p>
+              <p>&bull; <b>Kantor Pusat JNJPAY:</b> Jl. Jenderal Sudirman No. 45, Lantai 1, Jakarta Selatan</p>
+              <p>&bull; <b>Cabang Bandung:</b> Jl. Asia Afrika No. 102, Bandung Wetan, Bandung</p>
+              <p>&bull; <b>Cabang Surabaya:</b> Jl. Tunjungan Raya No. 12, Genteng, Surabaya</p>
+              <p>&bull; Serta seluruh gerai resmi <b>Kantor POS Indonesia</b> &amp; Alfamart Group terdekat.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      modalDetails.innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Deskripsi:</span><span class="font-bold text-[#2F3A22] dark:text-white">${state.verifiedBillingData.subServiceName}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">No. Pelanggan:</span><span class="font-bold text-[#2F3A22] dark:text-white">${state.verifiedBillingData.customerId}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Atas Nama:</span><span class="font-semibold text-[#2F3A22] dark:text-white">${state.verifiedBillingData.clientName}</span></div>
+        <div class="flex justify-between text-indigo-600 dark:text-indigo-400"><span class="text-slate-400">Metode Bayar:</span><span class="font-bold">${methodText}</span></div>
+        <div class="border-t border-slate-200 dark:border-slate-800 my-1 pt-1.5 flex justify-between text-sm font-bold text-slate-800 dark:text-white">
+          <span>Total Pembayaran:</span>
+          <span>${formatIDR(state.verifiedBillingData.total)}</span>
+        </div>
+      `;
+
+      document.getElementById('modal-confirm-pay').classList.remove('hidden');
+    }
+
+    function closeConfirmationModal() {
+      document.getElementById('modal-confirm-pay').classList.add('hidden');
+      document.getElementById('confirm-modal-loading').classList.add('hidden');
+      document.getElementById('confirm-modal-actions').classList.remove('hidden');
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+      }
+    }
+
+    function approveBillingPayment() {
+      document.getElementById('confirm-modal-actions').classList.add('hidden');
+      document.getElementById('confirm-modal-loading').classList.remove('hidden');
+
+      const loaderText = document.getElementById('loading-sequence-text');
+      
+      // Step-by-step loading state words to simulate dynamic network confirmation
+      setTimeout(() => { loaderText.textContent = "Menghubungkan gerbang pembayaran..."; }, 600);
+      setTimeout(() => { loaderText.textContent = "Memverifikasi transfer mutasi dana..."; }, 1200);
+
+      setTimeout(() => {
+        // Find unpaid bills matching this ID and update status
+        const matchBill = state.unpaidBills.find(b => 
+          b.category === state.verifiedBillingData.category && 
+          b.customerId === state.verifiedBillingData.customerId
+        );
+        if (matchBill) {
+          matchBill.status = 'Sukses';
+        }
+
+        if (state.verifiedBillingData.category === 'spp') {
+          finishSPPPaymentUpdates();
+        }
+
+        const rawTXID = 'TXN-' + Math.floor(1000000 + Math.random() * 9000000);
+        let niceMethodLabel = 'Virtual Account';
+        if (state.verifiedBillingData.paymentMethod === 'qris') niceMethodLabel = 'QRIS Instan';
+        if (state.verifiedBillingData.paymentMethod === 'teller') niceMethodLabel = 'Teller / Kasir';
+
+        const newTxn = {
+          id: rawTXID,
+          date: getCurrentDateTimeString(),
+          description: state.verifiedBillingData.subServiceName,
+          method: niceMethodLabel,
+          amount: state.verifiedBillingData.total,
+          type: 'expense',
+          status: 'Sukses'
+        };
+
+        state.transactions.unshift(newTxn);
+        
+        saveStateToLocalStorage();
+        updateGlobalBalances();
+        closeConfirmationModal();
+
+        // Populate Success Receipt Struk Modal
+        document.getElementById('rcpt-tx-id').textContent = rawTXID;
+        document.getElementById('rcpt-date').textContent = newTxn.date;
+        document.getElementById('rcpt-service').textContent = state.verifiedBillingData.subServiceName;
+        document.getElementById('rcpt-cust-id').textContent = state.verifiedBillingData.customerId;
+        document.getElementById('rcpt-cust-name').textContent = state.verifiedBillingData.clientName;
+        document.getElementById('rcpt-method').textContent = niceMethodLabel;
+        document.getElementById('rcpt-base').textContent = formatIDR(state.verifiedBillingData.basePrice);
+        document.getElementById('rcpt-admin').textContent = formatIDR(state.verifiedBillingData.adminFee);
+        document.getElementById('rcpt-discount').textContent = `-Rp 0`;
+        document.getElementById('rcpt-total').textContent = formatIDR(state.verifiedBillingData.total);
+
+        // Open Success Struk Modal
+        document.getElementById('modal-receipt-success').classList.remove('hidden');
+        showToast('success', `Pembayaran tagihan ${state.verifiedBillingData.subServiceName} sukses!`);
+
+        // Clean UI Views
+        if (state.verifiedBillingData.category === 'pulsa') {
+          document.getElementById('topup-phone-number').value = '';
+          state.selectedPulsaNominal = null;
+          state.selectedPulsaProvider = null;
+          updatePulsaReviewPanel();
+          document.querySelectorAll('.provider-btn').forEach(b => b.classList.remove('border-brand-teal', 'bg-brand-teal/5'));
+          document.querySelectorAll('.nominal-btn').forEach(b => b.classList.remove('border-brand-teal', 'bg-brand-teal/5', 'shadow-sm'));
+        } else if (state.verifiedBillingData.category === 'spp') {
+          searchStudentSPP();
+        } else {
+          selectBillingCategory(state.selectedBillingCategory);
+          document.getElementById('billing-customer-id').value = '';
+        }
+      }, 2000);
+    }
+
+    function triggerReceiptPrint() {
+      window.print();
+    }
+
+    function closeReceiptSuccessModal() {
+      document.getElementById('modal-receipt-success').classList.add('hidden');
+    }
+
+    function searchStudentSPP() {
+      const rawNim = document.getElementById('spp-search-nim').value.trim();
+      const nim = rawNim.replace(/\D/g, '');
+      if (!nim) {
+        showToast('error', 'Ketik NIM mahasiswa terlebih dahulu.');
+        return;
+      }
+
+      const student = state.students[nim] || (nim === '221011450409' ? state.students['221011450409'] : null);
+      if (!student) {
+        showToast('error', 'NIM Mahasiswa tidak ditemukan di pangkalan data.');
+        return;
+      }
+
+      state.activeStudentNIM = nim;
+      state.selectedSPPSemesters = [];
+
+      document.getElementById('spp-student-name').textContent = student.name;
+      document.getElementById('spp-student-nim').textContent = `NIM: ${student.nim}`;
+      document.getElementById('spp-student-initial').textContent = student.name.charAt(0);
+
+      renderStudentSemesters(student.semesters);
+      document.getElementById('spp-student-card').classList.remove('hidden');
+      updateSPPCalculator();
+      
+      showToast('success', `Data Mahasiswa ${student.name} berhasil dimuat.`);
+    }
+
+    function renderStudentSemesters(semesters) {
+      const container = document.getElementById('spp-semester-list');
+      container.innerHTML = '';
+
+      semesters.forEach((sem, idx) => {
+        const isPaid = sem.status === 'Lunas';
+        container.innerHTML += `
+          <div class="border border-slate-100 dark:border-brand-darkBorder p-4 rounded-premium flex items-center justify-between ${isPaid ? 'bg-slate-50 dark:bg-slate-800/20' : 'bg-white dark:bg-brand-darkCard'}">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" id="chk-sem-${idx}" ${isPaid ? 'disabled' : ''} onchange="toggleSPPSemesterSelection(${idx}, ${sem.amount})" class="w-4 h-4 rounded text-brand-teal focus:ring-brand-teal cursor-pointer">
+              <div>
+                <span class="text-xs font-bold block text-slate-700 dark:text-slate-300">Semester ${sem.sem}</span>
+                <span class="text-[10px] text-slate-400">Biaya: ${formatIDR(sem.amount)}</span>
+              </div>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${isPaid ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}">
+                ${sem.status}
+              </span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function toggleSPPSemesterSelection(idx, amount) {
+      const chk = document.getElementById(`chk-sem-${idx}`);
+      if (chk.checked) {
+        state.selectedSPPSemesters.push({ index: idx, amount: amount });
+      } else {
+        state.selectedSPPSemesters = state.selectedSPPSemesters.filter(item => item.index !== idx);
+      }
+      updateSPPCalculator();
+    }
+
+    function updateSPPCalculator() {
+      let total = 0;
+      state.selectedSPPSemesters.forEach(item => total += item.amount);
+      document.getElementById('spp-calc-total').textContent = formatIDR(total);
+    }
+
+    function triggerSPPPayment() {
+      if (state.selectedSPPSemesters.length === 0) {
+        showToast('error', 'Pilih minimal satu semester belum bayar untuk diproses.');
+        return;
+      }
+
+      let total = 0;
+      state.selectedSPPSemesters.forEach(item => total += item.amount);
+
+      const student = state.students[state.activeStudentNIM];
+      const selectedSemsText = state.selectedSPPSemesters.map(s => `Sem ${student.semesters[s.index].sem}`).join(', ');
+
+      const payMethod = document.querySelector('input[name="spp-payment-method"]:checked').value;
+      const bankName = payMethod === 'va' ? document.getElementById('spp-va-bank').value : null;
+
+      state.verifiedBillingData = {
+        category: 'spp',
+        subServiceName: `SPP ${selectedSemsText} (${student.name})`,
+        customerId: student.nim,
+        clientName: student.name,
+        paymentMethod: payMethod,
+        selectedBank: bankName,
+        basePrice: total,
+        adminFee: 0,
+        discount: 0,
+        total: total,
+        customSPPHandler: true
+      };
+
+      executeBillingPayment();
+    }
+
+    function finishSPPPaymentUpdates() {
+      const student = state.students[state.activeStudentNIM];
+      state.selectedSPPSemesters.forEach(item => {
+        student.semesters[item.index].status = 'Lunas';
+      });
+      state.selectedSPPSemesters = [];
+      saveStateToLocalStorage();
+      renderStudentSemesters(student.semesters);
+      updateSPPCalculator();
+    }
+
+    function selectPulsaProvider(provider) {
+      state.selectedPulsaProvider = provider;
+      
+      document.querySelectorAll('.provider-btn').forEach(btn => {
+        if (btn.getAttribute('data-provider') === provider) {
+          btn.classList.add('border-brand-teal', 'bg-brand-teal/5');
+        } else {
+          btn.classList.remove('border-brand-teal', 'bg-brand-teal/5');
+        }
+      });
+
+      document.getElementById('topup-phone-title').textContent = `Isi Pulsa ${provider.toUpperCase()}`;
+      updatePulsaReviewPanel();
+    }
+
+    function selectPulsaNominal(nominal) {
+      state.selectedPulsaNominal = nominal;
+      document.getElementById('topup-custom-nominal').value = '';
+
+      document.querySelectorAll('.nominal-btn').forEach(btn => {
+        if (parseInt(btn.getAttribute('data-nominal')) === nominal) {
+          btn.classList.add('border-brand-teal', 'bg-brand-teal/5', 'shadow-sm');
+        } else {
+          btn.classList.remove('border-brand-teal', 'bg-brand-teal/5', 'shadow-sm');
+        }
+      });
+
+      updatePulsaReviewPanel();
+    }
+
+    function handleCustomPulsaNominal(val) {
+      const parsed = parseInt(val);
+      if (isNaN(parsed) || parsed < 10000) {
+        state.selectedPulsaNominal = null;
+      } else {
+        state.selectedPulsaNominal = parsed;
+      }
+
+      document.querySelectorAll('.nominal-btn').forEach(btn => {
+        btn.classList.remove('border-brand-teal', 'bg-brand-teal/5', 'shadow-sm');
+      });
+
+      updatePulsaReviewPanel();
+    }
+
+    function updatePulsaReviewPanel() {
+      const phoneInput = document.getElementById('topup-phone-number').value.trim();
+      const isValidPhone = phoneInput.length >= 10 && /^\d+$/.test(phoneInput);
+      
+      const prevEmpty = document.getElementById('pulsa-preview-empty');
+      const prevContent = document.getElementById('pulsa-preview-content');
+      const execBtn = document.getElementById('btn-execute-pulsa');
+
+      if (!state.selectedPulsaProvider || !state.selectedPulsaNominal || !isValidPhone) {
+        prevEmpty.classList.remove('hidden');
+        prevContent.classList.add('hidden');
+        execBtn.disabled = true;
+        execBtn.textContent = "Isi Pulsa";
+        execBtn.className = "w-full bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 font-bold py-3 px-4 rounded-premium transition-all shadow-md cursor-not-allowed";
+        return;
+      }
+
+      prevEmpty.classList.add('hidden');
+      prevContent.classList.remove('hidden');
+
+      const priceTag = state.selectedPulsaNominal;
+      const adminFee = 1500;
+      const totalAmount = priceTag + adminFee;
+
+      document.getElementById('prev-pulsa-provider').textContent = state.selectedPulsaProvider;
+      document.getElementById('prev-pulsa-phone').textContent = phoneInput;
+      document.getElementById('prev-pulsa-price').textContent = formatIDR(priceTag);
+      document.getElementById('prev-pulsa-total').textContent = formatIDR(totalAmount);
+
+      execBtn.disabled = false;
+      execBtn.textContent = "Proses Isi Pulsa";
+      execBtn.className = "w-full bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold py-3 px-4 rounded-premium hover:opacity-90 active:scale-95 transition-all shadow-md cursor-pointer";
+    }
+
+    document.getElementById('topup-phone-number').addEventListener('input', updatePulsaReviewPanel);
+
+    function executePulsaPayment() {
+      const phoneInput = document.getElementById('topup-phone-number').value.trim();
+      const priceTag = state.selectedPulsaNominal;
+      const adminFee = 1500;
+      const totalAmount = priceTag + adminFee;
+
+      const payMethod = document.querySelector('input[name="pulsa-payment-method"]:checked').value;
+      const bankName = payMethod === 'va' ? document.getElementById('pulsa-va-bank').value : null;
+
+      state.verifiedBillingData = {
+        category: 'pulsa',
+        subServiceName: `Pulsa Seluler ${state.selectedPulsaProvider}`,
+        customerId: phoneInput,
+        clientName: `No. Handphone ${state.selectedPulsaProvider}`,
+        paymentMethod: payMethod,
+        selectedBank: bankName,
+        basePrice: priceTag,
+        adminFee: adminFee,
+        discount: 0,
+        total: totalAmount
+      };
+
+      executeBillingPayment();
+    }
+
+    function renderHistoryPage() {
+      const tbody = document.getElementById('history-table-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+
+      const searchQuery = document.getElementById('filter-search').value.toLowerCase().trim();
+      const filterStatus = document.getElementById('filter-status').value;
+      const filterSort = document.getElementById('filter-sort').value;
+
+      let list = [...state.transactions];
+
+      if (searchQuery) {
+        list = list.filter(t => 
+          t.id.toLowerCase().includes(searchQuery) ||
+          t.description.toLowerCase().includes(searchQuery) ||
+          t.method.toLowerCase().includes(searchQuery) ||
+          t.amount.toString().includes(searchQuery)
+        );
+      }
+
+      if (filterStatus !== 'all') {
+        list = list.filter(t => t.status === filterStatus);
+      }
+
+      if (filterSort === 'newest') {
+        list.sort((a, b) => new Date(b.date) - new Date(a.date));
+      } else {
+        list.sort((a, b) => new Date(a.date) - new Date(b.date));
+      }
+
+      const totalCount = list.length;
+      const totalPages = Math.ceil(totalCount / state.historyPageSize) || 1;
+      
+      if (state.historyPage > totalPages) state.historyPage = totalPages;
+      if (state.historyPage < 1) state.historyPage = 1;
+
+      const startIndex = (state.historyPage - 1) * state.historyPageSize;
+      const endIndex = Math.min(startIndex + state.historyPageSize, totalCount);
+
+      const paginatedList = list.slice(startIndex, endIndex);
+
+      if (paginatedList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="p-8 text-center text-slate-400">
+              Tidak ada data transaksi yang ditemukan.
+            </td>
+          </tr>
+        `;
+      } else {
+        paginatedList.forEach(t => {
+          const isIncome = t.type === 'income';
+          const statusClass = t.status === 'Sukses' ? 'bg-emerald-500/10 text-emerald-500' : (t.status === 'Pending' ? 'bg-amber-500/10 text-amber-500' : 'bg-rose-500/10 text-rose-500');
+          tbody.innerHTML += `
+            <tr class="border-b border-[#E3E1D3] dark:border-brand-darkBorder hover:bg-[#FAF9F5] dark:hover:bg-slate-800/25 transition-all text-xs">
+              <td class="p-4 font-medium text-slate-400">${t.date}</td>
+              <td class="p-4 font-bold text-slate-700 dark:text-slate-300">
+                <span>${t.description}</span>
+                <p class="text-[10px] font-mono text-slate-400 mt-0.5">${t.id}</p>
+              </td>
+              <td class="p-4 text-slate-500">${t.method}</td>
+              <td class="p-4 font-bold ${isIncome ? 'text-emerald-500' : 'text-slate-700 dark:text-slate-200'}">
+                ${isIncome ? '+' : '-'}${formatIDR(t.amount)}
+              </td>
+              <td class="p-4">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${statusClass}">
+                  ${t.status === 'Sukses' ? 'Lunas / Sukses' : t.status}
+                </span>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById('pagination-info').textContent = totalCount > 0 ? `Menampilkan ${startIndex + 1}-${endIndex} dari ${totalCount} transaksi` : `Menampilkan 0 transaksi`;
+      document.getElementById('btn-prev-page').disabled = state.historyPage <= 1;
+      document.getElementById('btn-next-page').disabled = state.historyPage >= totalPages;
+    }
+
+    function changePage(direction) {
+      state.historyPage += direction;
+      renderHistoryPage();
+    }
+
+    function renderRecentTransactions() {
+      const container = document.getElementById('dashboard-recent-transactions');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const recents = state.transactions.slice(0, 4);
+
+      if (recents.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">Belum ada aktivitas transaksi.</div>`;
+        return;
+      }
+
+      recents.forEach(t => {
+        const isIncome = t.type === 'income';
+        const iconName = isIncome ? 'arrow-down-left' : 'arrow-up-right';
+        const iconBg = isIncome ? 'bg-[#6C8C52]/10 text-[#6C8C52]' : 'bg-rose-500/10 text-rose-500';
+        const amountSign = isIncome ? '+' : '-';
+        const statusText = t.status === 'Sukses' ? 'Selesai' : t.status;
+        const statusClass = t.status === 'Sukses' ? 'text-emerald-500 bg-emerald-500/10' : (t.status === 'Pending' ? 'text-amber-500 bg-amber-500/10' : 'text-rose-500 bg-rose-500/10');
+
+        container.innerHTML += `
+          <div class="p-4 flex items-center justify-between hover:bg-[#FAF9F5] dark:hover:bg-slate-800/30 transition-all text-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full ${iconBg} flex items-center justify-center shrink-0">
+                <i data-lucide="${iconName}" class="w-4.5 h-4.5"></i>
+              </div>
+              <div>
+                <span class="font-bold text-slate-800 dark:text-slate-300 block">${t.description}</span>
+                <span class="text-[10px] text-slate-400 font-medium">${t.date} &bull; ${t.method}</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="font-bold block ${isIncome ? 'text-emerald-500' : 'text-slate-800 dark:text-white'}">${amountSign}${formatIDR(t.amount)}</span>
+              <span class="text-[9px] font-bold px-2 py-0.5 rounded-full inline-block mt-0.5 ${statusClass}">${statusText}</span>
+            </div>
+          </div>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    function exportData(format) {
+      if (format === 'pdf') {
+        window.print();
+      } else {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "ID Transaksi,Tanggal,Layanan,Metode,Nominal,Tipe,Status\n";
+        
+        state.transactions.forEach(t => {
+          csvContent += `"${t.id}","${t.date}","${t.description}","${t.method}",${t.amount},"${t.type}","${t.status}"\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `jnjpay_history_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('success', 'File data transaksi CSV berhasil diunduh!');
+      }
+    }
+
+    function setDompetAction(action) {
+      state.activeDompetAction = action;
+      
+      document.querySelectorAll('.wallet-nav-btn').forEach(btn => {
+        if (btn.id === `wallet-btn-${action}`) {
+          btn.className = "wallet-nav-btn p-3 rounded-premium border border-brand-teal text-brand-teal bg-brand-teal/5 flex flex-col items-center gap-2 transition-all font-semibold text-xs scale-105";
+        } else {
+          btn.className = "wallet-nav-btn p-3 rounded-premium border border-slate-100 dark:border-brand-darkBorder hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex flex-col items-center gap-2 transition-all text-xs font-semibold text-slate-500";
+        }
+      });
+
+      const wrapper = document.getElementById('wallet-subform-area');
+      wrapper.innerHTML = '';
+
+      if (action === 'topup') {
+        wrapper.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <p class="text-xs text-slate-400">Pilih Virtual Account untuk mengisi saldo dompet JNJPAY secara instan.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex items-center gap-3 relative">
+                <input type="radio" name="topup-method" value="bca" checked class="text-brand-teal">
+                <div>
+                  <span class="text-xs font-bold block">BCA Virtual Account</span>
+                  <span class="text-[9px] text-slate-400">Kode: 8092 + No. Handphone</span>
+                </div>
+              </label>
+              <label class="border border-slate-200 dark:border-brand-darkBorder rounded-premium p-3 cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 flex items-center gap-3 relative">
+                <input type="radio" name="topup-method" value="mandiri" class="text-brand-teal">
+                <div>
+                  <span class="text-xs font-bold block">Mandiri Virtual Account</span>
+                  <span class="text-[9px] text-slate-400">Kode: 9022 + No. Handphone</span>
+                </div>
+              </label>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-medium text-slate-400">Nominal Top Up Saldo (IDR)</label>
+              <input type="number" id="wallet-topup-val" placeholder="Masukkan jumlah nominal, min Rp 20.000..." class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-3 text-sm outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+            </div>
+            <button onclick="handleExecuteTopup()" class="w-full bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold text-xs py-3 rounded-premium shadow hover:opacity-90 transition-all">
+              Proses Isi Saldo
+            </button>
+          </div>
+        `;
+      } else if (action === 'transfer') {
+        wrapper.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <p class="text-xs text-slate-400">Pindahkan saldo ke sesama pengguna JNJPAY atau rekening bank konvensional.</p>
+            <div class="space-y-3">
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Pilih Rekening Tujuan / Bank</label>
+                <select id="wallet-tf-bank" class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-3 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+                  <option>Sesama JNJPAY</option>
+                  <option>Bank BCA</option>
+                  <option>Bank Mandiri</option>
+                  <option>Bank BNI</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Nomor Rekening / No. HP Penerima</label>
+                <input type="text" id="wallet-tf-acc" placeholder="Contoh: 8820302010" class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Nominal Transfer (IDR)</label>
+                <input type="number" id="wallet-tf-amount" placeholder="Min Rp 10.000..." class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+              </div>
+            </div>
+            <button onclick="handleExecuteTransfer()" class="w-full bg-brand-purple text-white font-bold text-xs py-3 rounded-premium shadow hover:opacity-95 transition-all">
+              Kirim Dana Sekarang
+            </button>
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <p class="text-xs text-slate-400">Tarik saldo Anda langsung ke rekening bank terdaftar Anda.</p>
+            <div class="space-y-3">
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Rekening Penampung Anda</label>
+                <select class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-3 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+                  <option>BCA - **** **** 9912 (Atas Nama: ${state.user.name})</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Jumlah Penarikan (IDR)</label>
+                <input type="number" id="wallet-wd-amount" placeholder="Min Rp 50.000..." class="w-full bg-[#FAF9F5] dark:bg-slate-800/80 border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+              </div>
+            </div>
+            <button onclick="handleExecuteWithdrawal()" class="w-full bg-slate-800 dark:bg-slate-700 text-white font-bold text-xs py-3 rounded-premium shadow hover:opacity-95 transition-all">
+              Ajukan Penarikan Tunai
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function handleExecuteTopup() {
+      const valInput = document.getElementById('wallet-topup-val').value;
+      const amount = parseInt(valInput);
+      if (isNaN(amount) || amount < 20000) {
+        showToast('error', 'Minimal pengisian top up adalah Rp 20.000.');
+        return;
+      }
+
+      state.user.balance += amount;
+      
+      const rawTXID = 'TXN-' + Math.floor(1000000 + Math.random() * 9000000);
+      const newTxn = {
+        id: rawTXID,
+        date: getCurrentDateTimeString(),
+        description: 'Top Up Saldo JNJPAY via VA',
+        method: 'Virtual Account',
+        amount: amount,
+        type: 'income',
+        status: 'Sukses'
+      };
+
+      state.transactions.unshift(newTxn);
+      saveStateToLocalStorage();
+      updateGlobalBalances();
+
+      showToast('success', `Saldo sukses ditambahkan sebesar ${formatIDR(amount)}!`);
+      setDompetAction('topup');
+    }
+
+    function handleExecuteTransfer() {
+      const bank = document.getElementById('wallet-tf-bank').value;
+      const acc = document.getElementById('wallet-tf-acc').value.trim();
+      const amount = parseInt(document.getElementById('wallet-tf-amount').value);
+
+      if (!acc) {
+        showToast('error', 'Masukkan nomor rekening atau No HP penerima.');
+        return;
+      }
+
+      if (isNaN(amount) || amount < 10000) {
+        showToast('error', 'Minimal transfer dana adalah Rp 10.000.');
+        return;
+      }
+
+      if (state.user.balance < amount) {
+        showToast('error', 'Saldo JNJPAY Anda tidak mencukupi.');
+        return;
+      }
+
+      state.user.balance -= amount;
+      
+      const rawTXID = 'TXN-' + Math.floor(1000000 + Math.random() * 9000000);
+      const newTxn = {
+        id: rawTXID,
+        date: getCurrentDateTimeString(),
+        description: `Kirim Dana ke ${bank} (${acc})`,
+        method: 'Virtual Account',
+        amount: amount,
+        type: 'expense',
+        status: 'Sukses'
+      };
+
+      state.transactions.unshift(newTxn);
+      saveStateToLocalStorage();
+      updateGlobalBalances();
+
+      showToast('success', `Transfer dana sebesar ${formatIDR(amount)} ke ${acc} berhasil!`);
+      setDompetAction('transfer');
+    }
+
+    function handleExecuteWithdrawal() {
+      const amount = parseInt(document.getElementById('wallet-wd-amount').value);
+      
+      if (isNaN(amount) || amount < 50000) {
+        showToast('error', 'Minimal pengajuan penarikan dana tunai adalah Rp 50.000.');
+        return;
+      }
+
+      if (state.user.balance < amount) {
+        showToast('error', 'Saldo JNJPAY Anda tidak mencukupi.');
+        return;
+      }
+
+      state.user.balance -= amount;
+
+      const rawTXID = 'TXN-' + Math.floor(1000000 + Math.random() * 9000000);
+      const newTxn = {
+        id: rawTXID,
+        date: getCurrentDateTimeString(),
+        description: 'Tarik Dana ke BCA Rekening Utama',
+        method: 'Transfer Bank',
+        amount: amount,
+        type: 'expense',
+        status: 'Sukses'
+      };
+
+      state.transactions.unshift(newTxn);
+      saveStateToLocalStorage();
+      updateGlobalBalances();
+
+      showToast('success', `Penarikan tunai sebesar ${formatIDR(amount)} diproses ke rekening Anda.`);
+      setDompetAction('withdraw');
+    }
+
+    function renderPromos() {
+      const grid = document.getElementById('promo-grid-list');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+      state.promos.forEach(p => {
+        grid.innerHTML += `
+          <div class="bg-white dark:bg-brand-darkCard rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder p-5 shadow-soft flex justify-between items-center relative overflow-hidden">
+            <div class="space-y-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-teal/10 text-brand-teal inline-block">${p.type.toUpperCase()}</span>
+              <h4 class="font-bold text-sm text-slate-700 dark:text-slate-200">${p.title}</h4>
+              <p class="text-[11px] text-slate-400 leading-relaxed">${p.desc}</p>
+              <div class="pt-1.5 flex items-center gap-1.5">
+                <span class="font-mono text-xs font-bold text-slate-500 bg-[#FAF9F5] dark:bg-slate-800 border border-dashed border-slate-200 dark:border-slate-800 px-3 py-1 rounded">
+                  ${p.code}
+                </span>
+                <button onclick="copyPromoCode('${p.code}')" class="text-brand-teal hover:text-brand-purple text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                </button>
+              </div>
+            </div>
+            <div class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-8 bg-[#F4F3ED] dark:bg-brand-darkBg rounded-l-full border-l border-slate-100 dark:border-brand-darkBorder"></div>
+          </div>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    function copyPromoCode(code) {
+      copyToClipboard(code);
+      state.copiedPromoCode = code;
+      showToast('success', `Kode promo "${code}" berhasil disalin ke papan klip!`);
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favorites-grid');
+      const quickList = document.getElementById('favorites-quick-list');
+      
+      if (grid) grid.innerHTML = '';
+      if (quickList) quickList.innerHTML = '';
+
+      if (state.favorites.length === 0) {
+        if (grid) grid.innerHTML = `<div class="col-span-3 text-center text-slate-400 py-12 text-xs">Anda belum menambahkan kontak favorit.</div>`;
+        if (quickList) quickList.innerHTML = `<span class="text-xs text-slate-400">Kosong</span>`;
+        return;
+      }
+
+      state.favorites.forEach(fav => {
+        if (grid) {
+          grid.innerHTML += `
+            <div class="bg-white dark:bg-brand-darkCard p-5 rounded-premium border border-[#E3E1D3] dark:border-brand-darkBorder shadow-soft flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-brand-teal/10 text-brand-teal rounded-full flex items-center justify-center font-bold text-sm">
+                  ${fav.name.charAt(0)}
+                </div>
+                <div>
+                  <h4 class="font-bold text-xs text-slate-800 dark:text-slate-200">${fav.name}</h4>
+                  <span class="text-[10px] text-slate-400 block">${fav.type}</span>
+                  <span class="text-[10px] font-mono text-slate-500">${fav.account}</span>
+                </div>
+              </div>
+              <button onclick="deleteFavorite(${fav.id})" class="text-rose-500 hover:text-rose-700 transition-all">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }
+
+        if (quickList) {
+          quickList.innerHTML += `
+            <button onclick="switchTab('dompet')" class="flex flex-col items-center gap-1.5 shrink-0 hover:scale-105 transition-all">
+              <div class="w-10 h-10 rounded-full bg-[#FAF9F5] dark:bg-slate-800 border-2 border-brand-teal/20 flex items-center justify-center text-xs font-bold text-slate-700 dark:text-slate-300">
+                ${fav.name.substring(0, 2).toUpperCase()}
+              </div>
+              <span class="text-[9px] text-slate-400 font-medium">${fav.name.split(' ')[0]}</span>
+            </button>
+          `;
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function openAddFavoriteModal() {
+      document.getElementById('modal-add-favorite').classList.remove('hidden');
+    }
+
+    function closeAddFavoriteModal() {
+      document.getElementById('modal-add-favorite').classList.add('hidden');
+    }
+
+    function handleAddFavorite(e) {
+      e.preventDefault();
+      const name = document.getElementById('fav-name').value.trim();
+      const type = document.getElementById('fav-type').value;
+      const account = document.getElementById('fav-account').value.trim();
+
+      if (!name || !account) {
+        showToast('error', 'Lengkapi formulir tambah favorit.');
+        return;
+      }
+
+      const newFav = {
+        id: Date.now(),
+        name: name,
+        type: type,
+        account: account
+      };
+
+      state.favorites.push(newFav);
+      saveStateToLocalStorage();
+      renderFavorites();
+      closeAddFavoriteModal();
+
+      document.getElementById('fav-name').value = '';
+      document.getElementById('fav-account').value = '';
+
+      showToast('success', `${name} ditambahkan ke kontak favorit!`);
+    }
+
+    function deleteFavorite(id) {
+      state.favorites = state.favorites.filter(fav => fav.id !== id);
+      saveStateToLocalStorage();
+      renderFavorites();
+      showToast('success', 'Kontak favorit berhasil dihapus.');
+    }
+
+    function toggleFAQ(id) {
+      const ans = document.getElementById(`faq-answer-${id}`);
+      const chevron = document.getElementById(`faq-chevron-${id}`);
+      if (ans) {
+        const isHidden = ans.classList.toggle('hidden');
+        if (isHidden) {
+          chevron.style.transform = 'rotate(0deg)';
+        } else {
+          chevron.style.transform = 'rotate(180deg)';
+        }
+      }
+    }
+
+    function handleSupportTicket(e) {
+      e.preventDefault();
+      const subject = document.getElementById('support-subject').value.trim();
+      const category = document.getElementById('support-category').value;
+      const msg = document.getElementById('support-message').value.trim();
+
+      if (!subject || !msg) {
+        showToast('error', 'Lengkapi kolom tiket bantuan Anda.');
+        return;
+      }
+
+      showToast('info', 'Mengirimkan tiket dukungan Anda...');
+      
+      setTimeout(() => {
+        showToast('success', `Tiket pengaduan tentang "${subject}" berhasil terkirim. Operator CS kami akan segera menghubungi lewat email.`);
+        document.getElementById('support-subject').value = '';
+        document.getElementById('support-message').value = '';
+      }, 1500);
+    }
+
+    function setSettingTab(subTab) {
+      state.activeSettingSubTab = subTab;
+      
+      document.querySelectorAll('.setting-nav-btn').forEach(btn => {
+        if (btn.id === `set-btn-${subTab}`) {
+          btn.className = "setting-nav-btn w-full text-left px-4 py-3 rounded-premium text-xs font-bold border border-brand-teal text-brand-teal bg-brand-teal/5 transition-all";
+        } else {
+          btn.className = "setting-nav-btn w-full text-left px-4 py-3 rounded-premium text-xs font-bold border border-slate-100 dark:border-brand-darkBorder hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-all text-slate-500";
+        }
+      });
+
+      const container = document.getElementById('setting-form-card');
+      container.innerHTML = '';
+
+      if (subTab === 'profil') {
+        container.innerHTML = `
+          <form onsubmit="handleSaveProfil(event)" class="space-y-4 fade-in">
+            <h3 class="font-bold text-sm border-b border-[#E3E1D3] dark:border-brand-darkBorder pb-2 mb-4">Profil Akun Saya</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Nama Lengkap</label>
+                <input type="text" id="set-prof-name" value="${state.user.name}" required class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-slate-400">Alamat Email</label>
+                <input type="email" id="set-prof-email" value="${state.user.email}" required class="w-full bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 dark:border-brand-darkBorder rounded-premium px-4 py-2.5 text-xs outline-none focus:border-brand-teal text-[#2F3A22] dark:text-[#E4EADF]">
+              </div>
+            </div>
+            <button type="submit" class="bg-gradient-to-r from-brand-teal to-brand-purple text-white font-bold text-xs py-3 px-6 rounded-premium hover:opacity-90 transition-all shadow">
+              Simpan Perubahan Profil
+            </button>
+          </form>
+        `;
+      } else if (subTab === 'keamanan') {
+        container.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <h3 class="font-bold text-sm border-b border-[#E3E1D3] dark:border-brand-darkBorder pb-2 mb-4">Pengaturan Keamanan</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">JNJPAY mengamankan seluruh transaksi dengan Enkripsi SSL termutakhir. Pengaturan keamanan data dikelola secara otomatis.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="space-y-6 fade-in">
+            <h3 class="font-bold text-sm border-b border-[#E3E1D3] dark:border-brand-darkBorder pb-2 mb-4">Preferensi Aplikasi</h3>
+            <div class="space-y-4">
+              <div class="flex justify-between items-center text-xs">
+                <div>
+                  <span class="font-bold text-slate-700 dark:text-slate-300 block">Bahasa Utama</span>
+                  <span class="text-slate-400">Pilih bahasa pengantar antarmuka</span>
+                </div>
+                <select class="bg-[#FAF9F5] dark:bg-[#151C10] border border-slate-200 rounded px-3 py-1.5 outline-none text-[#2F3A22] dark:text-[#E4EADF]">
+                  <option>Bahasa Indonesia</option>
+                  <option>English</option>
+                </select>
+              </div>
+              <div class="flex justify-between items-center text-xs">
+                <div>
+                  <span class="font-bold text-slate-700 dark:text-slate-300 block">Notifikasi Real-time</span>
+                  <span class="text-slate-400">Kirim pemberitahuan transaksi langsung</span>
+                </div>
+                <input type="checkbox" checked class="w-4 h-4 rounded text-brand-teal focus:ring-brand-teal">
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function handleSaveProfil(e) {
+      e.preventDefault();
+      const name = document.getElementById('set-prof-name').value.trim();
+      const email = document.getElementById('set-prof-email').value.trim();
+
+      if (!name || !email) {
+        showToast('error', 'Lengkapi kolom data profil Anda.');
+        return;
+      }
+
+      state.user.name = name;
+      state.user.email = email;
+
+      saveStateToLocalStorage();
+      updateGlobalBalances();
+      showToast('success', 'Profil akun JNJPAY Anda berhasil diperbarui!');
+    }
+
+    function formatIDR(amount) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
+
+    function copyToClipboard(text) {
+      const dummy = document.createElement("input");
+      document.body.appendChild(dummy);
+      dummy.value = text;
+      dummy.select();
+      document.execCommand("copy");
+      document.body.removeChild(dummy);
+      showToast('success', `Berhasil menyalin ke clipboard: ${text}`);
+    }
+
+    function getCurrentDateTimeString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      let mm = now.getMonth() + 1;
+      let dd = now.getDate();
+      let hh = now.getHours();
+      let min = now.getMinutes();
+
+      if (dd < 10) dd = '0' + dd;
+      if (mm < 10) mm = '0' + mm;
+      if (hh < 10) hh = '0' + hh;
+      if (min < 10) min = '0' + min;
+
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+</script>
+</body>
+</html>

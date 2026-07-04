@@ -1,0 +1,104 @@
+JNJPAY - Premium Smart Digital Payment System
+
+JNJPAY adalah platform simulasi pembayaran digital premium berbasis web yang dirancang dengan estetika modern bertema Matcha Creamy (kombinasi warna hijau matcha yang lembut, aksen hutan yang menawan, serta latar belakang krem yang elegan). Aplikasi ini dikembangkan sebagai aplikasi satu halaman (Single-Page Application / SPA) yang sangat interaktif dan responsif untuk mensimulasikan transaksi harian secara instan.
+
+🎨 Tema Visual & Desain (Matcha Creamy)
+
+Aplikasi ini mengadopsi palet warna bertema Matcha Creamy premium yang mendukung kenyamanan mata pengguna baik di siang maupun malam hari (Dark Mode):
+
+Warna Utama (Matcha Green): #6C8C52 (Teal Utama)
+
+Aksen Hutan Matcha (Deep Forest): #4E653A (Accent Deep)
+
+Matcha Susu Lembut (Pastel Milk): #8DA875 (Indigo Soft)
+
+Mode Gelap Premium: #0E120A (Ultra-Dark Forest) & #151C10 (Dark Card)
+
+Latar Belakang Terang: #F4F3ED (Creamy base) & #FAF9F5 (Creamy card)
+
+🚀 Fitur Utama & Cara Kerja Sistem
+
+1. Metode Pembayaran Utama (Wajib 3 Opsi)
+
+Setiap transaksi tagihan, pulsa, maupun SPP akademik wajib melewati verifikasi data dan menyajikan 3 pilihan metode pembayaran interaktif berikut:
+
+Virtual Account (VA): * Dinamis menghasilkan nomor rekening unik berdasarkan bank pilihan pengguna (BCA, BNI, Mandiri, BRI).
+
+Dilengkapi dengan prefiks resmi (BCA: 8092, BNI: 8277, Mandiri: 9022, BRI: 7712) yang dipadukan dengan ID Pelanggan atau NIM.
+
+Dilengkapi panduan cara transfer mobile banking dan tombol Salin nomor VA.
+
+QRIS Instan: * Menampilkan layout visual kode QRIS GPN interaktif yang dinamis.
+
+Dilengkapi Timer Hitung Mundur (Countdown) 5 Menit (05:00) real-time yang membatasi waktu transaksi pembayaran.
+
+Bayar di Teller / Kasir: * Menghasilkan kode pembayaran acak berformat unik (contoh: JNJ-CASH-XXXXXX).
+
+Dilengkapi dengan daftar lokasi fisik kantor cabang JNJPAY serta mitra resmi (Kantor POS Indonesia & Alfamart Group).
+
+2. Alur Pembayaran Real-time (Transaction Pipeline)
+
+Tombol "Bayar Sekarang": Mengaktifkan pengesahan transaksi.
+
+Loading State Berjenjang: Menghadirkan animasi spinner putar premium beserta perubahan teks status proses secara berkala ("Menghubungkan gerbang pembayaran...", "Memverifikasi transfer mutasi dana...").
+
+Struk Thermal Digital (Cetak PDF): Setelah sukses, modal bukti pembayaran yang estetis akan langsung muncul. Pengguna dapat menekan tombol Cetak Struk untuk mencetak fisik atau menyimpannya sebagai file PDF menggunakan fitur bawaan browser (window.print()).
+
+3. Simulasi Tagihan Belum Lunas (Dashboard Widget)
+
+Menyajikan 3 jenis tagihan default di Beranda dengan status Belum Lunas (PLN Pascabayar, Indihome Fiber, PDAM DKI Jakarta).
+
+Pengguna dapat langsung menekan tombol Bayar di dashboard untuk mengisi formulir pembayaran secara otomatis.
+
+Setelah simulasi pembayaran berhasil diselesaikan, status tagihan pada dashboard beranda akan berubah menjadi Lunas / Sukses secara seketika.
+
+4. Pembayaran Akademik (SPP & Uang Kuliah)
+
+Memasukkan NIM Mahasiswa (gunakan NIM contoh: 221011450409 atas nama Nabila Indah Kurniadi).
+
+Menampilkan riwayat semester perkuliahan (Semester 1 s.d 4) dengan status kelulusan bayar.
+
+Dapat memilih beberapa semester belum bayar sekaligus (multi-select checkbox) dan menghitung total pembayaran secara kumulatif.
+
+5. Top Up & Pulsa Seluler
+
+Pilihan operator lengkap se-Indonesia (Telkomsel, XL, Indosat, Tri, Axis, Smartfren).
+
+Deteksi nominal otomatis, input kustom nominal (min Rp 10.000), dan ringkasan harga real-time sebelum melakukan pembayaran.
+
+6. Dompet Digital (Balance Management)
+
+Menu untuk menambahkan saldo pribadi (Top Up), transfer saldo ke sesama pengguna atau rekening bank eksternal, serta mengajukan penarikan tunai (Withdrawal).
+
+7. Penyimpanan Lokal (LocalStorage)
+
+Semua data transaksi mutasi, daftar favorit, penambahan kontak, perubahan profil akun, serta perubahan status pembayaran SPP/tagihan disimpan di browser menggunakan localStorage dengan kunci unik jnjpay_state_v3 sehingga data Anda tidak akan hilang meskipun halaman di-refresh.
+
+Pengguna dapat menyetel ulang (Reset) seluruh database simulasi ke pengaturan bawaan pabrik kapan saja melalui menu dropdown profil di pojok kanan atas (Reset Simulasi Data).
+
+🛠️ Arsitektur Teknologi
+
+Antarmuka: HTML5, CSS3, & JS ES6 (Vanilla / Tanpa Framework).
+
+Desain & Grid: Tailwind CSS (via CDN) dengan konfigurasi warna brand kustom.
+
+Ikonografi: Lucide Icons (Loader dinamis diinisialisasi melalui lucide.createIcons()).
+
+Tipografi: Google Fonts - Poppins (Ketebalan 300 s.d 800).
+
+💻 Cara Menjalankan Aplikasi
+
+Aplikasi ini sepenuhnya bersifat mandiri dalam satu berkas HTML (index.html). Anda tidak memerlukan server khusus untuk menjalankannya:
+
+Menggunakan Browser Langsung:
+
+Klik dua kali (atau seret) berkas index.html ke Google Chrome, Mozilla Firefox, Safari, atau Microsoft Edge Anda.
+
+Menggunakan Live Server (Opsional):
+
+Jika menggunakan VS Code, instal ekstensi Live Server, klik kanan pada berkas index.html dan pilih Open with Live Server.
+
+📋 Lisensi & Hak Cipta
+
+Hak Cipta Terpelihara © 2026 JNJPAY - Smart Premium Billing System.
+Dikembangkan untuk kebutuhan simulasi transaksi keuangan digital dengan keamanan terlindungi.
